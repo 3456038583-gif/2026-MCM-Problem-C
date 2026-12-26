@@ -1,0 +1,182 @@
+\documentclass[tikz, border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc, shadows}
+\usepackage{amsmath}
+
+% 定义颜色（近似原图）
+\definecolor{colorInput}{RGB}{236, 206, 124}   % 黄色/金色
+\definecolor{colorGreen}{RGB}{181, 219, 169}   % 浅绿
+\definecolor{colorDarkGreen}{RGB}{120, 160, 100}% 深绿文字背景
+\definecolor{colorPink}{RGB}{250, 220, 220}    % 浅粉背景
+\definecolor{colorRedBox}{RGB}{240, 160, 160}  % 红色框
+\definecolor{colorPurple}{RGB}{220, 200, 240}  % 浅紫
+\definecolor{colorDarkPurple}{RGB}{100, 40, 120} % 深紫
+\definecolor{colorBlueBG}{RGB}{210, 230, 250}  % 浅蓝背景
+\definecolor{colorBlueBox}{RGB}{50, 100, 180}  % 深蓝框
+
+\begin{document}
+
+\begin{tikzpicture}[
+    node distance=1.2cm and 1cm,
+    font=\sffamily\small,
+    % 通用样式定义
+    block/.style={rectangle, draw=none, rounded corners, minimum height=1cm, align=center},
+    dashed_container/.style={draw=green!50!black, dashed, line width=1.5pt, inner sep=10pt, rounded corners},
+    arrow_line/.style={-Stealth, thick, draw=black!80},
+    title_text/.style={font=\bfseries\large, align=left}
+]
+
+    %% ====================================================
+    %% 1. 左侧：GPU Prediction Model (实际上看起来像 GRU 结构)
+    %% ====================================================
+    
+    % 节点
+    \node[block, fill=colorInput, minimum width=2.5cm] (gpu_input) {input};
+    \node[block, fill=colorGreen, minimum width=3.5cm, minimum height=2cm, below=1cm of gpu_input] (gpu_model) {\textbf{GPU model}};
+    \node[block, fill=colorInput, minimum width=2.5cm, below=1cm of gpu_model] (gpu_output) {output};
+    \node[block, fill=colorInput, minimum width=2.5cm, below=0.8cm of gpu_output] (gpu_pred) {prediction};
+    \node[block, fill=orange!60, minimum width=3.5cm, text=white, below=1.5cm of gpu_pred] (gpu_date) {March 1, 2023};
+
+    % 连线
+    \draw[arrow_line] (gpu_input) -- (gpu_model);
+    \draw[arrow_line] (gpu_model) -- (gpu_output);
+    \draw[arrow_line] (gpu_output) -- (gpu_pred);
+    \draw[arrow_line] (gpu_pred) -- (gpu_date);
+
+    % 侧边的 Gate 箭头 (Reset/Update)
+    \draw[arrow_line, ->] (gpu_model.west) .. controls +(-1, 0.5) and +(-1, -0.5) .. (gpu_model.west) node[midway, left, font=\footnotesize] {Reset\\gate};
+    \draw[arrow_line, ->] (gpu_model.east) .. controls +(1, 0.5) and +(1, -0.5) .. (gpu_model.east) node[midway, right, font=\footnotesize] {Update\\gate};
+
+    % 虚线框标题
+    \node[above=0.2cm of gpu_input, title_text] (title_gpu) {GPU Prediction Model};
+    
+    % 绘制左侧大虚线框
+    \node[dashed_container, fit=(title_gpu) (gpu_date) (gpu_model)] (container_left) {};
+
+
+    %% ====================================================
+    %% 2. 中上部：Relationship of Word Attributes (粉色背景区域)
+    %% ====================================================
+    
+    % 定位基准：在左侧模块右上方
+    \node[right=3cm of gpu_input, yshift=1cm] (math_formula) {score = $w_1 * \sum i*p_i + w_2*p_x$};
+    
+    % 两个子区域的标题
+    \node[below left=0.5cm and -1cm of math_formula, font=\footnotesize\bfseries] (reg_title) {Regression Analysis\\Word Frequency \quad Letter Frequency};
+    \node[below right=0.5cm and -1cm of math_formula, font=\footnotesize\bfseries] (box_title) {Box Plot Analysis\\Repetition \quad Part of Speech};
+
+    % 具体的参数节点
+    \node[block, fill=colorRedBox!50, below=0.2cm of reg_title, minimum width=0.8cm] (f_word) {$f_{word}$};
+    \node[block, fill=colorRedBox!50, right=0.2cm of f_word, minimum width=0.8cm] (f_letter) {$f_{Letter}$};
+    
+    \node[block, fill=colorRedBox!50, below=0.2cm of box_title, minimum width=0.8cm] (rep) {rep};
+    \node[block, fill=colorRedBox!50, right=0.2cm of rep, minimum width=0.8cm] (pos) {pos};
+
+    % 分析框
+    \node[block, fill=colorRedBox, text=black, below=0.8cm of f_word, minimum width=3cm, xshift=0.5cm] (reg_analysis) {Regression analysis};
+    
+    \node[block, fill=colorRedBox!60, font=\scriptsize, below=0.8cm of rep, align=center, width=1cm] (box_len) {Box length\\difference};
+    \node[block, fill=colorRedBox!60, font=\scriptsize, right=0.1cm of box_len, align=center, width=1cm] (box_num) {Number\\diff of outlines};
+    \node[block, fill=colorRedBox!60, font=\scriptsize, right=0.1cm of box_num, align=center, width=1cm] (box_med) {Median\\difference};
+
+    % 连线 (Feature section)
+    \draw[arrow_line] (f_word) -- (reg_analysis);
+    \draw[arrow_line] (f_letter) -- (reg_analysis);
+    \draw[arrow_line, dashed, color=gray] (rep) -- (box_len);
+    \draw[arrow_line, dashed, color=gray] (rep) -- (box_num);
+    \draw[arrow_line] (pos) -- (box_med);
+
+    % 粉色背景层
+    \begin{scope}[on background layer]
+        \node[fill=colorPink, inner sep=10pt, rounded corners, fit=(math_formula) (reg_analysis) (box_med)] (bg_pink) {};
+    \end{scope}
+    
+    % 标题
+    \node[above=0.1cm of bg_pink, title_text] (title_relation) {Relationship of Word Attributes...};
+    \node[dashed_container, fit=(title_relation) (bg_pink)] (container_top_mid) {};
+
+
+    %% ====================================================
+    %% 3. 右上部：Interesting Features (紫色区域)
+    %% ====================================================
+    
+    \node[right=1cm of container_top_mid] (feat_anchor) {};
+    
+    \node[block, fill=colorPurple, right=0.5cm of container_top_mid, yshift=-0.5cm] (word_attr) {Word\\Attributes};
+    \node[block, fill=colorDarkPurple, text=white, right=0.8cm of word_attr, yshift=0.5cm, font=\scriptsize] (not_linear) {Not linearly related};
+    \node[block, fill=colorDarkPurple, text=white, below=0.2cm of not_linear, font=\scriptsize] (no_diff) {No obvious diff};
+    \node[block, fill=colorPurple, right=0.5cm of not_linear, yshift=-0.5cm] (hard_perc) {Hard Mode\\Percentage};
+
+    \node[block, fill=colorPurple, below=1cm of word_attr, minimum width=3cm] (hellish) {The most "hellish" level: PAPER};
+    \node[block, fill=colorDarkPurple, text=white, right=0.5cm of hellish] (hard_guess) {Hard to guess};
+
+    % 连线
+    \draw[arrow_line] (word_attr) -- (not_linear);
+    \draw[arrow_line] (word_attr) -- (no_diff);
+    \draw[arrow_line] (hard_perc) -- (not_linear);
+    \draw[arrow_line] (hellish) -- (hard_guess);
+
+    % 虚线框
+    \node[above=0.2cm of word_attr, title_text, xshift=1cm] (title_feat) {Interesting Features of Data};
+    \node[dashed_container, fit=(title_feat) (hard_guess) (word_attr)] (container_top_right) {};
+
+
+    %% ====================================================
+    %% 4. 底部大区域：GPU Prediction Model & K-Means
+    %% ====================================================
+
+    % --- 4a. 蓝色区域 (Random Forest) ---
+    \node[block, fill=colorBlueBG, minimum width=6cm, minimum height=0.8cm, below=2.5cm of bg_pink, xshift=-2cm] (blue_input) {input};
+    
+    \node[block, fill=colorBlueBG, below=0.5cm of blue_input.west, anchor=west, minimum width=2cm, minimum height=1.5cm] (grid_search) {Grid Search\\\scriptsize Best params};
+    
+    \node[block, fill=colorGreen!80!black, text=white, right=0.5cm of grid_search, minimum width=2.5cm, minimum height=1.5cm, align=center] (eerie_rf) {March 1, 2023\\ \textbf{EERIE}};
+    \node[block, fill=orange!80, minimum width=2.5cm, minimum height=0.75cm, anchor=north] at (eerie_rf.north) {March 1, 2023}; % Overlay orange
+    
+    \node[block, fill=colorBlueBox, text=white, below=0.5cm of grid_search, minimum width=2.5cm] (rf_box) {Random Forest};
+    
+    \node[block, fill=colorBlueBG, right=0.5cm of eerie_rf] (pred_rf) {prediction};
+    \node[block, fill=colorBlueBG, below=0.3cm of pred_rf] (output_rf) {Output};
+
+    % 连线 (Bottom Left)
+    \draw[arrow_line] (blue_input.south) -- ++(0,-0.3) -| (grid_search.north);
+    \draw[arrow_line] (grid_search) -- (rf_box);
+    \draw[arrow_line] (rf_box) -| (output_rf);
+    \draw[arrow_line] (output_rf) -- (pred_rf);
+
+    % --- 4b. 绿色区域 (K-Means++) ---
+    \node[right=2cm of blue_input, yshift=0.5cm] (kmeans_formula) {$\delta = \sigma w_1 * \sum \dots$};
+    
+    \node[block, fill=colorGreen, below=0.5cm of kmeans_formula] (diff_rate) {Difficulty\\Rate};
+    \node[block, fill=colorGreen, below=1cm of diff_rate] (kmeans_box) {K-Means++\\Clustering\\Analysis};
+    \node[block, fill=colorGreen, right=1.5cm of kmeans_box] (diff_class) {Difficulty\\classification};
+    
+    % Stacked Papers (EERIE)
+    \node[draw, fill=colorGreen!40, minimum width=1.5cm, minimum height=0.8cm, right=1.5cm of diff_rate, yshift=0.2cm] (stack1) {};
+    \node[draw, fill=colorGreen!40, minimum width=1.5cm, minimum height=0.8cm, at={($(stack1)+(-0.1,-0.1)$)}] (stack2) {};
+    \node[draw, fill=colorGreen!40, minimum width=1.5cm, minimum height=0.8cm, at={($(stack2)+(-0.1,-0.1)$)}] (stack3) {\textbf{EERIE}};
+    % Numbers next to stack
+    \node[left=0.1cm of stack1, font=\tiny] {5\\4\\3\\2\\1};
+
+    % 连线 (Bottom Right)
+    \draw[arrow_line] (pred_rf) -- (diff_rate); % Bridge from left to right
+    \draw[arrow_line] (diff_rate) -- (kmeans_box);
+    \draw[arrow_line] (kmeans_box) -- (diff_class);
+    \draw[arrow_line] (diff_class) -- (stack3);
+
+    % --- 底部两个大框的虚线包围 ---
+    \node[dashed_container, fit=(blue_input) (rf_box) (output_rf) (pred_rf)] (container_bot_left) {};
+    \node[above=0.1cm of container_bot_left.north west, anchor=west, title_text] {GPU Prediction Model};
+    
+    \node[dashed_container, fit=(kmeans_formula) (diff_class) (stack1) (stack3)] (container_bot_right) {};
+    \node[above=0.1cm of container_bot_right.north west, anchor=west, title_text] {Difficulty Rate Classification...};
+
+    % 修正：中间连接箭头 (Connect Top features to Bottom model)
+    \draw[arrow_line, very thick] (container_top_mid.south) -- ++(0, -0.5) -| node[pos=0.2, right] {similar} (box_med.south); 
+    % Note: The logic in original image is a bit weird here connecting boxes, simplified.
+    \node[red, font=\bfseries, below=0.1cm of box_med] {$\times$};
+    \draw[arrow_line, thick] (reg_analysis.south) -- ++(0, -1) node[midway, fill=white, text=green!50!black] {$\surd$} -> (blue_input.north -| reg_analysis.south);
+
+\end{tikzpicture}
+
+\end{document}

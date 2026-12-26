@@ -1,0 +1,989 @@
+% !TEX program = xelatex
+
+%模板中需要使用Xelatex编译两次，所以可以反复尝试编译
+\documentclass[12pt]{article} % 官方要求字号不小于 12 号，此处选择 12 号字体
+\linespread{0.99} %可选:设置行间距1.1倍
+% 本模板不需要填写年份，以当前电脑时间自动生成
+% 请在以下的方括号中填写队伍控制号
+\usepackage[2631374]{easymcm} % 载入 EasyMCM 模板文件
+\raggedbottom % 避免页面拉伸导致 mdframed 分割时出现 Infinite glue shrinkage 警告
+\problem{C} % 请在此处填写题号
+% \usepackage{mathptmx}  % 这是 Times 字体，中规中矩
+\usepackage{
+    palatino
+} % mathpazo 这palatino是 COMAP 官方杂志采用的更好看的 Palatino 字体，可替代以上的 mathptmx 宏包
+\usepackage{pdfpages}
+\usepackage{longtable} %长表格包
+\usepackage{url}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{listings} %代码排版包
+\usepackage{paralist} %压缩列表环境包(紧凑列表)
+\usepackage{makecell} %表格换行包
+\usepackage{multirow} %表格排版包
+\usepackage{cite}
+%\usepackage{fourier} %使用花里胡哨符号的宏包
+%------------------------------------------代码排版包(待研究)
+%    \usepackage{minted}  %代码排版包
+%    \usepackage{caption} %浮动体包
+%    \usepackage{xcolor}
+\usepackage{matlab-prettifier} %MATLAB代码排版包
+\usepackage{tcolorbox} %美丽盒子包
+%    \tcbuselibrary{skins}
+%    \tcbuselibrary{minted}
+\tcbuselibrary{listings,skins,breakable,xparse}
+%    \usemintedstyle{lovelace} %特定代码配色环境
+%\tcbuselibrary{breakable}
+
+\usepackage{pgfornament} %花样装饰包(待研究)
+\usepackage[ruled, linesnumbered]{algorithm2e} %伪代码排版包
+\usepackage{tikz} %绘图包
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{wrapfig} %图文环绕包
+\usepackage{float} %精确位置控制包
+\usepackage{lettrine} %首字下沉包
+%-------------------------------------------交叉引用实现包
+\usepackage{hyperref}
+\usepackage{cleveref}
+%\usepackage[fontset=ubuntu,scheme=plain]{ctex}
+\usepackage[fontset=fandol,scheme=plain]{ctex} 
+% --------- English as default (captions/heads) ---------
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\refname}{References}
+\renewcommand{\appendixname}{Appendix}
+\renewcommand{\algorithmcfname}{Algorithm}
+
+\graphicspath{{img/}} % 此处{img/}为相对路径，注意加上“/”
+\let\itemize\compactitem{}
+\let\enditemize\endcompactitem{}
+%-------------------------------------------附录代码排版盒子(起)
+\tcbset{ mylist/.style = { colframe = gray, colback = white, coltitle = black, colbacktitle = white, listing only, attach boxed title to top center = {yshift = -\tcboxedtitleheight/2}, enhanced, drop fuzzy shadow, left = 6.5mm, breakable, fonttitle=\small\bfseries, before skip=20pt plus 2pt, after skip=20pt plus 2pt, }, example/.style 2 args = { mylist, title = {Listing \thetcbcounter: #1}, label = {#2}, }, }
+
+% MATLAB 代码盒子
+\newtcblisting[auto
+counter,
+number
+within
+=
+section,
+list
+inside
+=
+mcode]{matlab}[3][]{%
+listing options = { style = Matlab-editor, numbers = left, numberstyle = \footnotesize\color{darkgray}\fontfamily{pcr}\selectfont, basicstyle = \footnotesize\fontfamily{pcr}\selectfont, breaklines = true, breakatwhitespace = true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space} }, overlay = {\begin{tcbclipinterior}\fill[blue!15!white] (frame.south west) rectangle ([xshift=5.3mm]frame.north west);\end{tcbclipinterior}}, example = {#2}{#3}, #1 }
+
+% Python 代码盒子
+\newtcblisting[auto
+counter,
+number
+within
+=
+section,
+list
+inside
+=
+pcode]{python}[3][]{%
+listing options = { language = Python, numbers = left, numberstyle = \footnotesize\color{darkgray}\fontfamily{pcr}\selectfont, basicstyle = \footnotesize\fontfamily{pcr}\selectfont, keywordstyle = \color{blue!80!black}\bfseries, commentstyle = \color{green!50!black}, stringstyle = \color{red!60!black}, showstringspaces = false, emphstyle = \color{orange!60!black}, emph = {self, cls, True, False, None}, breaklines = true, breakatwhitespace = true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space} }, overlay = {\begin{tcbclipinterior}\fill[blue!15!white] (frame.south west) rectangle ([xshift=5.3mm]frame.north west);\end{tcbclipinterior}}, example = {#2}{#3}, #1 }
+%-------------------------------------------附录代码排版盒子(止)
+
+% AI报告专用代码高亮样式(无边框，支持跨页)
+\lstdefinestyle{ai_python_style}{ language = Python, numbers = none, % 去掉行号
+basicstyle = \footnotesize\fontfamily{pcr}\selectfont, keywordstyle =
+\color{darkblue}
+\bfseries, commentstyle =
+\color{darkgreen}
+, stringstyle =
+\color{red!60}
+, showstringspaces = false, emphstyle =
+\color{orange!60}
+, emph = {self, cls, True, False, None}, breaklines = true, breakatwhitespace =
+true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space}, frame = none, % 无边框
+backgroundcolor =
+\color{white}
+, xleftmargin = 0pt, xrightmargin = 0pt, framexleftmargin = 0pt, framexrightmargin
+= 0pt, framextopmargin = 0pt, framexbottommargin = 0pt }
+
+\lstdefinestyle{ai_matlab_style}{ style = Matlab-editor, numbers = none, % 去掉行号
+basicstyle = \footnotesize\fontfamily{pcr}\selectfont, breaklines = true, breakatwhitespace
+= true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space}, frame = none, % 无边框
+backgroundcolor =
+\color{white}
+, xleftmargin = 0pt, xrightmargin = 0pt, framexleftmargin = 0pt,
+framexrightmargin = 0pt, framextopmargin = 0pt, framexbottommargin = 0pt }
+
+\lstnewenvironment{ai_python}[1][]{\lstset{style=ai_python_style, #1}}{}
+
+\lstnewenvironment{ai_matlab}[1][]{\lstset{style=ai_matlab_style, #1}}{}
+
+\newcommand{\upcite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}}
+\crefname{equation}{eq}{eqt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+\crefname{figure}{fig}{figt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+\crefname{subfigure}{fig}{figt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+
+%\newcommand{\upcite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}} %
+\title{Beyond the Spotlight: Quantifying the Trade-off Between Merit and Popularity} % 标题
+
+% 如需要修改题头(默认为 MCM/ICM)，请使用以下命令(此处修改为 MCM)
+%\renewcommand{\contest}{MCM}
+
+%--------------------------------------------文档开始
+\begin{document}
+    % 此处填写摘要内容
+   \begin{abstract}
+"Dancing with the Stars" (DWTS) fuses professional dance competition with reality entertainment; however, it is frequently embroiled in fairness controversies where "popularity overwhelms technique." Consequently, our team investigates the underlying logic of various scoring mechanisms despite the opacity of fan voting data, aiming to propose robust improvement schemes.
+
+To address Problem 1, \textbf{we pioneer a "Macro-Micro Hybrid Reconstruction Framework" to decipher the "black box" of fan voting}. Diverging from traditional single-proxy methods, we first construct the \textbf{DWTS Engagement Estimator (DEE)} model. By integrating four parameters—audience base, era coefficient, progression factor, and social viral multiplier—we macroscopically pinpoint the total voting pool for each season and validate the model against available public datasets. Subsequently, utilizing harvested \textbf{Google Trends} data as a popularity proxy for each contestant, we develop a \textbf{Search Trend-Guided Monte Carlo Simulation} algorithm to microscopically simulate the vote distribution. We validate the framework by predicting historical elimination results, achieving an accuracy of \textbf{89.42\%}, which attests to its efficacy. Furthermore, by introducing \textbf{$CI_{i,t}$} and \textbf{$SNR_{i,t}$} to quantify uncertainty, we conclude with 95\% confidence that the total vote count falls within the prediction interval, noting that this certainty varies across contestants and weeks.
+
+For Problem 2, we construct a \textbf{Dual-Mechanism Counterfactual Simulation (DMCS)} framework. By contrasting controversial cases under different mechanisms, we demonstrate that the \textbf{Percentage System} is more susceptible to fan voting influence. Our research reveals that the vote-merging mechanism primarily impacts contestants with middling popularity who are on the brink of elimination. Introducing a "Judges' Save" mechanism significantly mitigates the elimination risk for "high-score, low-popularity" contestants, achieving a substantial corrective effect. Finally, we recommend adopting a \textbf{"Rank Sum + Judges' Save"} approach, which effectively suppresses excessive vote disparities and rectifies extreme scenarios.
+
+For Problem 3, we apply a \textbf{Dual-Target Random Forest Regression (DTRF)} model, performing feature importance analysis with judges' scores and reconstructed audience votes as dependent variables. Leveraging this model, we conclude that professional dancer factors exert less influence on celebrity performance compared to the celebrity's age and fame. Furthermore, fan voting is predominantly driven by contestant fame (Google Search Index), whereas judges place high emphasis on the schedule progress.
+
+For Problem 4, we design a \textbf{Progress-Adaptive Dynamic Weighting Scoring System}. This mechanism is triggered solely when discrepancies arise between the Ranking and Percentage systems, dynamically adjusting the weight ratio between judges' scores and audience votes across different competition stages. Simulation results indicate that this new system drastically reduces the probability of unpredictable "upsets" while retaining audience engagement, effectively balancing program appeal with competitive fairness.
+
+Finally, we conduct a sensitivity analysis of the models and present a concrete implementation plan to the show's producers via a memorandum.
+
+\textbf{Keywords:} Voting Data Reconstruction; DEE Model; Google Trends; Monte Carlo Simulation; Random Forest; Dynamic Weighting System
+\end{abstract}
+    \maketitle % 生成 Summary Sheet
+
+    \tableofcontents % 生成目录
+    % 正文开始
+    % Chapter 1: Introduction
+    \section{Introduction}    \subsection{Problem Background}
+
+
+    %---------------------------------图文环绕(右上角嵌图)
+    \begin{wrapfigure}[14]{r}{0.52\textwidth}
+        \vspace{0ex}
+        \centering
+        \includegraphics[width=\linewidth]{background.pdf}
+        \caption{Problem Background}
+        \label{fig:problem_background}
+    \end{wrapfigure}
+
+In the Season 27 finale of \textit{Dancing with the Stars} (DWTS), radio personality Bobby Bones, who consistently ranked at the bottom in scoring, defeated technically flawless professional dancers to claim the championship. This was not an isolated incident; similarly, Jerry Rice in Season 2 frequently survived elimination relying on comparable "popularity." Such "upsets," driven by audience support, have challenged the authority of professional judges to an unprecedented degree.
+
+However, accurately quantifying the mechanism behind this phenomenon is difficult, as Fan Vote data remains an unknown and confidential "black box." Furthermore, the extent to which different scoring protocols—such as the Ranking System versus the Percentage System—amplify this "popularity effect," or whether a more equitable mechanism exists to balance professional rigor with entertainment value, is not immediately apparent.
+
+\subsection{Restatement of the Problem}
+
+Based on the provided dataset containing judges' scores and contestant statistics, we aim to address the following critical issues:
+
+\begin{itemize}
+    \item Establish a mathematical model to infer the unknown fan voting data; validate the consistency between the elimination list predicted by the model and the actual results, and quantify the level of certainty of the estimates.
+
+    \item Compare and analyze the discrepancies between two score aggregation methods—the "Ranking System" and the "Percentage System"—to determine which is more susceptible to fan voting influence; conduct counterfactual simulations on historical controversial cases (e.g., Jerry Rice) to analyze potential outcomes under rule swapping or the introduction of a "Judges' Save" mechanism, thereby recommending the optimal scoring strategy for future seasons.
+
+    \item Utilize the inferred fan voting data to investigate the impact of professional dancer and celebrity characteristics (e.g., age, industry) on competition performance; perform a differential analysis to determine whether the influence of these covariates on judges' scores and audience votes is consistent or divergent.
+
+    \item Design a novel scoring system that, by integrating fan votes with judges' scores, optimizes fairness or enhances audience engagement, and justify why this proposal warrants adoption by the show's producers.
+\end{itemize}
+
+    \subsection{Our Work}
+    We construct a systematic analytical framework spanning from data reconstruction to mechanism optimization. First, during the data preprocessing phase, we integrate raw competition records, Google Trends search interest harvested via Python, and publicly disclosed voting data to establish a Macro-Micro Hybrid Estimation System: we utilize the DWTS Engagement Estimator (DEE) to macroscopically calculate the total voting volume, combined with Monte Carlo simulations to microscopically reconstruct the specific vote distribution for each contestant. Subsequently, we validate the robustness of our estimates through historical data back-testing and a certainty quantification model (Task 1). Building upon this foundation, we employ a Counterfactual Simulation Framework (Task 2) to conduct a comparative analysis of the perturbations and controversial cases arising from the Ranking System versus the Percentage System; simultaneously, we utilize a Random Forest model (Task 3) to dissect the driving factors behind judges' scores and audience votes. Finally, based on the aforementioned analyses, we propose the Progress-Adaptive Dynamic Weighting System (PADW model) (Task 4), providing an optimized strategy for future seasons that effectively balances professional rigor with entertainment value.
+
+    %---------------------------------流程图(左右并排，单标题)
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1.0\textwidth]{OurWork.pdf}
+        \caption{Our work}
+        \label{fig:ourwork}
+    \end{figure}
+    %--------------------------------假设部分较复杂的无序列表
+    
+    \section{Assumptions and Explanations}
+
+    \textbf{\textit{Assumption} 1:} \textbf{We assume that Google Trends search data serves as a valid and proportional proxy for actual fan voting behavior.}
+
+    Given that authentic fan voting data remains a strictly confidential "black box," we posit that the relative search interest for contestants on Google objectively reflects public attention and potential voting intent. Although search behavior is not identical to the final act of voting (not a 1:1 correspondence), we assume a significant positive correlation exists between the two. This premise allows us to utilize nonlinear functions to map search indices to a microscopic vote probability distribution (as shown in Equation \ref{eq:pro_map}).
+    
+    \textbf{\textit{Assumption} 2:} \textbf{We assume that the evolution of the "Vote-to-Viewership Ratio" (VVR) adheres to technological determinism and is comparable to similar top-tier reality shows.}
+    
+    In constructing the DWTS Engagement Estimator (DEE), we transplant the historical "era coefficient" ($\mu_{era}$) derived from \textit{American Idol} to \textit{Dancing with the Stars}. We postulate that the engagement patterns driven by advancements in communication technology (e.g., SMS voting, social app proliferation, streaming interaction) are universal within the US competitive reality show market and remain invariant despite minor differences in program genre.
+    
+    \textbf{\textit{Assumption} 3:} \textbf{We assume that the "Eliminated" status in the dataset strictly corresponds to the lowest composite score for the given week.}
+    
+    The official dataset does not provide specific voting rankings for eliminated contestants. To validate the effectiveness of our model in Task 1, we assume that a contestant eliminated in a specific week holds the lowest composite score (whether based on the Ranking System or the Percentage System active at the time) among all participants. This enables us to utilize the historical elimination list as the "Ground Truth" to calculate prediction accuracy.
+
+    \section{Notations}
+    
+    Some important mathematical notations used in this paper are listed in \Cref{tb:notations}.
+    
+    %上部对于table的处理使用了交叉引用可以实时更改序号
+    \begin{table}[H]
+        \begin{center}
+            \renewcommand{\arraystretch}{1.2}
+            \caption{Notations used in this paper}
+            \label{tb:notations}
+            % 修正了列格式:中间列改为 m{11.5cm} 以允许长文本自动换行
+            \begin{tabular}{c m{11.5cm} c}
+                \toprule[2pt]
+                \multicolumn{1}{m{1.5cm}}{\centering \textbf{Symbol}} 
+                & \multicolumn{1}{m{11.5cm}}{\centering\textbf{Description}} 
+                & \multicolumn{1}{m{1.5cm}}{\centering \textbf{Units}} \\
+                \midrule
+                $s, w, i$ & Indices for season ($s$), week ($w$), and contestant ($i$) & Integer \\
+                $\hat{V}_{s,w}$ & Estimated total fan votes for season $s$, week $w$ & Million \\
+                $A_{s,w}$ & Nielsen Live+SD viewership audience base & Million \\
+                $\mu_{era}(s)$ & \textbf{Era Coefficient}: Tech-environment impact on voting behavior & Ratio \\
+                $\delta_{prog}(w)$ & \textbf{Progression Factor}: Viewer engagement growth over weeks & $0 \sim 1$ \\
+                $\gamma_{viral}(s)$ & \textbf{Viral Multiplier}: Impact of social media phenomenon & $\ge 1$ \\
+                $S_{i}$ & Google Trends search volume index for contestant $i$ & $0 \sim 100$ \\
+                $\beta$ & \textbf{Trend Strength Coeff.}: Sensitivity of votes to search trend & Constant \\
+                $P_{i}$ & Probability of a vote being cast for contestant $i$ & $0 \sim 1$ \\
+                $D_{i,w}$ & Discrepancy between fan rank and judge rank (Fan - Judge) & Integer \\
+                $\alpha_{w}$ & \textbf{Dynamic Weight}: Weight assigned to Judge Scores in PADW & $0 \sim 1$ \\
+                \bottomrule[2pt]
+            \end{tabular}
+    
+            \begin{tablenotes}
+                \footnotesize \item[*] *Only key parameters are listed here. Other specific variables and local constraints will be defined in their respective sections.*
+            \end{tablenotes}
+        \end{center}
+    \end{table}
+    \vspace{-1.2cm}%在\end{table}下加一行\vspace{-1cm} 其中-1的作用是缩短与下方文字距离的 切记！必须是负数
+
+    \section{Data preprocessing and Analysis}
+    To ensure the reliability of the model and the validity of the subsequent analysis, we performed rigorous cleaning, integration, and transformation on the raw dataset provided (2026\_MCM\_Problem\_C\_Data.csv) and the external auxiliary data.
+
+    \subsection{Data Cleaning and Standardization}
+    The raw data contains irregularities such as missing values, inconsistent text formats, and mixed data types. We implemented the following preprocessing protocols:
+    
+    \begin{itemize}
+        \item \textbf{Distinction between Elimination and Absence:} 
+        According to the dataset description, a score of 0 indicates that a contestant was eliminated, whereas missing records (NaN) imply no competition data for that week. We applied a logical filter to distinguish these cases accurately. Specifically, weeks with valid participation were identified as ``Active Contestants,'' ensuring that 0-scores are treated as valid result indicators rather than missing data, while actual NaNs were excluded to prevent calculation errors.
+        
+        \item \textbf{Text Normalization:} 
+        To resolve inconsistencies in string formatting (e.g., case sensitivity like ``Week1'' vs. ``week1''), all categorical fields and column headers were converted to lowercase and stripped of leading/trailing whitespace. This ensured index integrity during data merging.
+    \end{itemize}
+
+    \subsection{Multi-source Data Integration}
+    Recognizing that fan votes are heavily influenced by celebrity popularity, we introduced external data from Google Trends to approximate public interest.
+    
+    \begin{itemize}
+        \item \textbf{External Data Fusion:} 
+        We acquired search volume indices for all contestants via Google Trends. To address naming inconsistencies between the official dataset and search queries, a fuzzy matching algorithm was employed to map search trends to specific celebrities.
+        
+        \item \textbf{Temporal Alignment:} 
+        The search volume data, originally time-series based, was aggregated into a weekly granularity to align with the show's episodic structure (Week 1, Week 2, etc.). Missing trend values were imputed using mean substitution to maintain sample completeness.
+    \end{itemize}
+    
+    \subsection{Data Collection}
+
+    \begin{table}[htbp]
+        \centering
+        % 表格标题
+        \caption{Data Sources and Access Links}
+        \label{tb:data_sources}
+        
+        % 使用 resizebox 确保表格宽度自适应页面，与你之前的风格保持一致
+        \resizebox{0.7\textwidth}{!}{
+            \begin{tabular}{l l} % l表示左对齐，如果内容过长可改为 p{8cm} 这种固定宽度
+                \toprule[1.5pt]  % 顶线，加粗
+                
+                % 表头
+                \textbf{Data Name} & \textbf{Source URL} \\ 
+                
+                \midrule[1pt]    % 中线
+                
+                % 表格内容
+                Celebrity Popularity & \url{https://trends.google.com} \\
+                
+                % 增加一点行间距让表格不那么拥挤 (可选 [1ex])
+                Show Ratings Seasons 1-21  & \url{https://www.tvtango.com} \\
+                
+                Show Ratings Seasons 22-34 & \url{https://tvseriesfinale.com} \\
+                
+                \bottomrule[1.5pt] % 底线，加粗
+            \end{tabular}
+        }
+    \end{table}
+
+\section{Task 1: Reconstruction of Latent Fan Voting Data}
+
+To reconstruct the highly confidential fan voting data, we propose a \textbf{"Hybrid Macro-Micro Framework"}. The core logic of this framework operates as follows: we first construct a macroscopic model to estimate the \textbf{total voting volume}; subsequently, we employ microscopic \textbf{Monte Carlo simulations} to generate vote distribution samples subject to specific constraints, thereby ascertaining the \textbf{relative share} for each contestant.
+
+\subsection{Macroscopic Volume Estimation: The DWTS Engagement Estimator (DEE)}
+
+A central challenge in analyzing data from \textit{Dancing with the Stars} (DWTS) lies in reconstructing the total volume of audience votes. To address this, we construct the DWTS Engagement Estimator (DEE). Utilizing the viewership size of each episode as a baseline input, the model characterizes variations in voting behavior across different stages through mechanisms such as the "Era Coefficient," "Progression Factor," and "Social Viral Multiplier." Furthermore, public voting totals from four recent seasons, obtained via network media, are reserved as an external validation set to assess the model's validity.
+
+We define the estimated total vote count $\hat{V}_{s,w}$ for week $w$ of season $s$ as the product of four core components:
+
+\begin{equation} \label{eq:dee_full}
+    \hat{V}_{s,w} = A_{s,w} \times \mu_{\text{era}}(s) \times \delta_{\text{prog}}(w) \times \gamma_{\text{viral}}(s)
+\end{equation}
+where $A_{s,w}$ represents the audience base for week $w$ of season $s$, $\mu_{\text{era}}(s)$ denotes the Era Coefficient, $\delta_{\text{prog}}(w)$ indicates the Progression Factor, and $\gamma_{\text{viral}}(s)$ signifies the Social Viral Multiplier.
+
+\begin{itemize}
+    \setlength{\itemsep}{0.8em}
+    \setlength{\parsep}{0.5em}
+        
+        \item \textbf{$A_{s,w}$ \quad (Audience Base)} 
+        
+        Represents the Nielsen Live+SD viewership (unit: millions). This constitutes the potential voting population pool for the current episode. The audience base data is derived from the public sources listed in Table \ref{tb:data_sources}. We perform structured extraction, cleaning, and harmonization of the publicly released viewership data to obtain the Nielsen Live+SD audience scale for each week of every season, serving as the core input for the DEE model.
+    
+        \item \textbf{$\mu_{\text{era}}(s)$ \quad (Era Coefficient)}
+    
+        This indicator represents the "Vote-to-Viewership Ratio" (VVR) of comparable top-tier variety shows within a specific technological environment. The calculation formula is as follows:
+    $$\mu_{era} =    \frac{\text{Total Votes}_{AI}}{\text{Viewership}_{AI}}$$
+    
+        Using historical public data from \textit{American Idol} (AI) as a reference frame, we categorize technological evolution into four distinct stages.
+
+     \begin{table}[H]
+        \centering
+        \caption{Statistics on American Idol Finale Voting and Viewership}
+        \label{tb:ai_votes_viewers}
+        \begin{tabular}{c c c c}
+            \toprule[2pt]
+            \textbf{Season} & \textbf{Total Finale Votes (Millions)} & \textbf{Viewership (Millions)} & \textbf{Ratio} \\
+            \midrule
+            s2  & 24    & 38.06 & 0.63 \\
+            s4  & 37    & 30.27 & 1.22 \\
+            s10 & 122.4 & 29.29 & 4.18 \\
+            s11 & 132   & 21.49 & 6.14 \\
+            \bottomrule[2pt]
+        \end{tabular}
+    \end{table}
+
+    \begin{itemize}
+        \item \textbf{Stage I: Analog Era ($1 \le s \le 15$)}
+    
+        $\mu \approx 0.6$. Constrained by the physical limitations of telephone communication, the per-capita voting frequency aligns with the characteristics of "early convergence culture" described in \upcite{doi:10.1177/0894439307306088}.
+    
+        \item \textbf{Stage II: Digital Transition ($16 \le s \le 27$)}
+    
+        $\mu \approx 1.2$. Confronting structural challenges such as an aging audience and the organic decline of viewership, the production team introduced "second screen" mechanisms as a defensive retention strategy. This aimed to mitigate the attrition of the existing audience base rather than significantly drive growth \upcite{civicscience_reality_tv}.
+    
+        \item \textbf{Stage III: Inflationary Era ($28 \le s \le 32$)}
+    
+        $\mu \approx 4.1$. This stage marks a profound expansion of digital interaction. As industry analysis indicates, "the focus of digital platforms has gradually shifted towards \textit{light entertainment, reaching a younger demographic more accustomed to digital interaction}" \upcite{yahoo_dwts_disney}.
+    
+        \item \textbf{Stage IV: Viral Era ($s \ge 33$)}
+    
+        $\mu \approx 6.0$. Within the Disney+ streaming ecosystem, mechanisms based on algorithmic recommendations and real-time interaction have catalyzed an exponential surge in voting behavior. This trend aligns with the expectations of streaming platformization strategies \upcite{doi:10.1177/20563051251351390}.
+    \end{itemize}
+
+
+    \item \textbf{$\delta_{\text{prog}}(w)$ \quad (Progression Factor)}
+    
+    We utilize this coefficient to quantify the dynamic escalation of audience "commitment" as the season advances, characterizing the non-linear amplification of voting propensity. Drawing upon findings regarding season-long television audience engagement \upcite{article1}, we assign $\delta_{\text{prog}} \approx 0.60$ for the early-to-mid stages. For the latter stages, the factor escalates from $\delta_{\text{prog}} \approx 0.85$ in the semi-finals to $\delta_{\text{prog}} = 1.00$ in the finale. For "influencer-driven" seasons exhibiting "traffic surges," such as S34, we subsequently adjust the range of $\gamma_{\text{viral}}(s)$ to absorb this distinct amplification effect, thereby preventing its misattribution to the intrinsic Progression Factor.
+    
+    \item \textbf{$\gamma_{\text{viral}}(s)$ \quad (Social Viral Multiplier)}
+    
+    Relevant studies indicate that social media exerts an independent multiplicative effect on vote conversion \upcite{PEKAR2022101658}. We introduce this coefficient to calibrate the "traffic spillover" effect generated by the participation of \textbf{mega-influencer contestants}: when contestants commanding fan bases in the tens of millions (e.g., Charli D'Amelio (S31), Harry Jowsey (S32), Alix Earle (S34)) compete, the program attracts a massive influx of non-traditional television viewers, thereby significantly elevating the "Vote-to-Viewership Ratio."
+    
+    \begin{equation*}
+    \gamma_{\text{viral}}(s) =
+    \begin{cases}
+        1.0 & \quad \text{Standard Season} \\[0.3em]
+        1.2 & \quad \text{High Viral Season (e.g., S28, S32)} \\[0.3em]
+        1.4 & \quad \text{Super Viral Season (e.g., S34)}
+    \end{cases}
+\end{equation*}
+\end{itemize}
+
+Leveraging the aforementioned model, we estimate the total fan voting volume for specific weeks across each season. For instance, considering the Season 33 finale, the audience base stood at $A_{33,\mathrm{final}}=6.364$ (million). Aligning with the "Viral Era" classification, we assign $\mu_{\text{era}}(33)=6.0$; the finale progression factor is set to $\delta_{\text{prog}}(\mathrm{final})=1.00$; and given the absence of a hyper-viral social media surge in this season, we set $\gamma_{\text{viral}}(33)=1.0$. Consequently:
+$$\hat{V}_{33,\mathrm{final}}=6.364\times 6.0\times 1.00\times 1.0=38.184\ \text{(million votes)}.$$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{DWTS_Visual_Final_4Eras.pdf}
+    \caption{DWTS Votes and Viewers Trend}
+    \label{fig:dwts_analysis}
+\end{figure}  
+
+Figure \ref{fig:dwts_analysis} illustrates the \textbf{co-evolutionary trends of viewership and voting magnitude}: the \textbf{red line} delineates the weekly audience size (Nielsen viewership, unit: millions), while the \textbf{blue line} represents the total fan voting volume estimated by the DEE model (unit: millions of votes). Additionally, the \textbf{points} in the figure correspond to "ground truth" voting totals reported by media outlets, serving as external validation benchmarks for the model trajectory.
+
+To quantify this external validation, we enumerate several pivotal weeks in Table \ref{tab:external_validation_points}; by contrasting the discrepancies between actual and predicted values, we intuitively assess the fitting precision and directional bias at critical nodes. Overall, the predicted values align with the publicly reported figures in both order of magnitude and trend, demonstrating the robust fitting performance of the model.
+
+\begin{table}[H]
+    \centering
+    \captionsetup{justification=centering}
+    \caption{External validation points from public vote totals}
+    \label{tab:external_validation_points}
+    \resizebox{0.97\textwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Event} & \textbf{Votes (Million)} & \textbf{Pred. Votes (Million)} & \textbf{Viewers (Million)} & \textbf{Source} \\
+        \midrule
+        S33 Week 2 & 14.0 & 17.61 & 4.97 & \upcite{deadline_votes} \\
+        S33 Finale & 32.0 & 38.18 & 6.364 & \upcite{detpress_finale}\\
+        S34 Semi-final & 55.9 & 51.56 & 7.221 & \upcite{detpress_finale}\\
+        S34 Finale & 72.0 & 79.21 & 9.24 & \upcite{detpress_finale} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+% =================================================================================
+% 插入在 Section 5.1 之后
+% =================================================================================
+
+\subsection{Micro-Distribution Reconstruction: Trends-Guided Monte Carlo Simulation}
+\label{sec:monte_carlo}
+
+In the preceding section, we successfully estimated the total voting volume $\hat{V}_{total}$ (the macroscopic constraint) for each episode using the DEE model. To allocate this aggregate volume precisely to each contestant and capture the \textbf{stochastic nature} of fan voting behavior, we constructed a \textbf{Trends-Guided Monte Carlo Simulation} model.
+
+In this microscopic simulation phase, we adhere to the core assumption established earlier: that the relative search interest on \textit{Google Trends} reflects not only public attention but also constitutes an effective \textbf{proxy} for fan voting intent. Predicated on this logic, we map search indices to a probability distribution through the following procedure:
+
+\begin{itemize}
+    \item \textbf{Probability Mapping:} 
+    For the set of contestants $C_t$ in round $t$, we transform the processed search index $S_i$ into the vote acquisition probability $P_i$ governed by a multinomial distribution:
+    \begin{equation}\label{eq:pro_map}
+        P_i = \frac{e^{\beta \cdot S_i}}{\sum_{j \in C_t} e^{\beta \cdot S_j}}
+    \end{equation}
+    where $\beta$ denotes the sensitivity coefficient.
+    
+    \item \textbf{Stochastic Iteration:} 
+    To quantify uncertainty, we execute $N=1000$ independent simulations for each voting cycle. During each iteration, the system generates a random vote allocation sample based on the probability distribution $P$.
+    
+    \item \textbf{Aggregation:} 
+    The final vote count for each contestant is not a singular predicted value but the statistical mean derived from 1,000 simulations; this effectively smooths the stochastic noise inherent in the search data.
+\end{itemize}
+
+To validate the efficacy of this reconstruction framework, we conduct rigorous \textbf{back-testing} utilizing historical elimination rosters as the "Ground Truth." We compare the contestant predicted by the model to possess the "highest probability of elimination" against the actual eliminated contestant.
+
+Validation results indicate that across a total sample of \textbf{312} historical elimination events, we successfully predict the outcome in \textbf{279} instances. We define the prediction accuracy as:
+
+\begin{equation}
+    \text{Accuracy} = \frac{\text{Correct Predictions}}{\text{Total Elimination Events}} \times 100\%
+\end{equation}
+
+Substituting the simulation data yields:
+\begin{equation}
+    \text{Accuracy} = \frac{279}{312} \approx \mathbf{89.42\%}
+\end{equation}
+
+This accuracy of 89.42\% demonstrates that the micro-allocation model based on Google Trends is statistically robust. The remaining 10.58\% deviation is primarily attributed to unforeseen incidents during live broadcasts (e.g., a contestant falling or extreme scoring by on-site judges), which constitute instantaneous variables that search data cannot capture. Nevertheless, as a method for reconstructing historical data, this precision sufficiently meets the requirements for subsequent analysis.
+
+\subsection{Certainty Assessment of Total Fan Voting Volume}
+
+\label{sec:uncertainty_model}
+
+To characterize the \textbf{level of uncertainty} inherent in our estimates of total fan voting volume, we complement our point estimates with an interval estimation model grounded in \textbf{Error Propagation Theory}. Specifically, we conceptualize the total voting volume $V(t)$ as a function governed by multiple input factors—each subject to measurement error—and subsequently derive its confidence intervals.
+
+Based on the aforementioned macroscopic estimation formula (Equation \ref{eq:dee_full}):
+\begin{equation}
+    V(t) = A_{s,w} \times \mu_{era}(s) \times \delta_{prog}(w) \times \gamma_{viral}(s)
+\end{equation}
+
+Assuming that the measurement errors of each factor are mutually independent, and applying a first-order Taylor expansion, the Relative Standard Error (RSE) of the total voting volume can be derived from the aggregation of the relative errors of its constituent components:
+
+\begin{equation}
+    RSE_{total} = \sqrt{ \left(\frac{\sigma_A}{A}\right)^2 + \left(\frac{\sigma_\mu}{\mu}\right)^2 + \left(\frac{\sigma_\delta}{\delta}\right)^2 + \left(\frac{\sigma_\gamma}{\gamma}\right)^2 }
+\end{equation}
+Here, the sources of uncertainty and parameter settings for each component are referenced from relevant literature. Accordingly, we adopt reference values for $\sigma_A$, $\sigma_\mu$, $\sigma_\delta$, and $\sigma_\gamma$ of $1.5\%$\upcite{Webster2000RatingsAA}, $15.0\%$\upcite{article}, $8.0\%$\upcite{repec:bla:ecorec:v:88:y:2012:i:s1:p:2-9}, and $10\%\sim 40\%$\upcite{DBLP:journals/corr/WengMA13}, respectively.
+
+Specifically, for $\sigma_\gamma$ (Viral Factor), we employ a dynamic configuration: we set the uncertainty at 10\% for standard seasons, while elevating it to 40\% for "explosive" seasons like Season 34—characterized by cross-generational crossover appeal—to account for the unpredictability of extreme events.
+
+Based on the calculated total relative error $RSE_{total}$, we construct a 95\% Confidence Interval (CI):
+\begin{equation}
+    CI_{95\%} = \left[ \hat{V} \cdot (1 - 1.96 \cdot RSE_{total}), \quad \hat{V} \cdot (1 + 1.96 \cdot RSE_{total}) \right]
+\end{equation}
+
+Figure \ref{fig:vote_uncertainty} illustrates the estimated total voting volume across all seasons alongside its corresponding Uncertainty Bands. Notably, as the social media viral effect surges in Season 34, the prediction interval widens significantly. This expansion aligns with the statistical axiom that "high intensity correlates with high volatility."
+
+\begin{figure}[htbp]
+    \centering
+    % 请确保你运行 python 代码生成的图片名为 vote_uncertainty_band.png 并放在同一目录下
+    \includegraphics[width=0.8\textwidth]{Uncertainty_Plot.pdf}
+    \caption{Estimated DWTS Fan Votes with Uncertainty Bands (Detailed)}
+    \label{fig:vote_uncertainty}
+\end{figure}
+
+This quantitative model demonstrates that, while we cannot pinpoint the precise destination of every individual vote, we can assert with 95\% confidence that the actual total voting volume falls within the shaded region. This establishes a robust \textbf{Macro Constraint} for the subsequent microscopic allocation.
+
+\subsection{Is Certainty Uniform Across Contestants and Weeks? — An Assessment of Spatio-Temporal Heterogeneity}
+
+\label{sec:certainty_analysis}
+We construct a quantitative system within a framework where "the macroscopic model dictates the total voting volume, while the microscopic model outputs the vote share." We treat the total votes $\hat{V}_{s,w}$ generated by the macroscopic model as a fixed constraint (where the total weekly votes per season are the model's predicted values). Meanwhile, each contestant's vote share is characterized by the statistical distribution (e.g., mean and variance) produced by the Monte Carlo simulation, with its uncertainty directly reflected by the distribution's dispersion.
+
+We employ the 95\% Confidence Interval ($CI_{i,t} = \mu_{i,t} \pm 1.96 \sigma_{i,t}$) and the Signal-to-Noise Ratio ($SNR_{i,t} = \mu_{i,t}/\sigma_{i,t}$) as core metrics. The overall sample average SNR for Season 27 is \textbf{0.94}, indicating the model's robust capability in handling social media noise.
+Based on these two metrics, we reach a definitive conclusion: fan voting certainty is not invariant; rather, it exhibits significant spatio-temporal heterogeneity (see Figure \ref{fig:error_bar} and Figure \ref{fig:heatmap}, respectively):
+
+\begin{itemize}
+    \item \textbf{Contestant Dimension:} As shown in Figure \ref{fig:error_bar}, status discrimination is clear when the SNR is high ($>1.2$). Conversely, mid-ranking contestants (e.g., the middle tier in Week 6) fall into a "High-Risk Trap," where the SNR drops to 0.6-0.8, implying that even minute perturbations can alter advancement results.
+    \item \textbf{Temporal Dimension:} As illustrated in Figure \ref{fig:heatmap}, certainty evolves as the schedule progresses. The mid-season phase (Weeks 4-7) represents a "red high-risk zone" where uncertainty peaks ("Mid-Season Chaos"). As the finale approaches, fan bases solidify, and certainty significantly rebounds ("Finals Stability").
+\end{itemize}
+
+In summary, our model accurately captures the dynamic complexity of the competitive system: certainty functions as a dynamic variable that fluctuates in real-time in response to the evolving competitive landscape.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{season27_week6_errorbar.pdf}
+        \captionsetup{justification=centering}
+        \caption{Contestant dimension: mid-ranking trap (Week 6)}
+        \label{fig:error_bar}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{season27_heatmap.pdf}
+        \captionsetup{justification=centering}
+        \caption{Time dimension: mid-season chaos heatmap}
+        \label{fig:heatmap}
+    \end{minipage}
+\end{figure}
+
+\section{Task 2: Robustness Verification and Optimization of Voting Mechanisms}
+
+\subsection{Comparative Analysis of Two Voting Mechanisms}
+
+\label{sec:voting_comparison}
+
+To evaluate the impact of distinct voting mechanisms on competition outcomes, we construct a \textbf{Dual-Mechanism Simulation Model}. Our core methodology is outlined in the Algorithm below: we apply the "Ranking System" and the "Percentage System" respectively to the historical dataset to conduct a counterfactual comparison. By quantifying the discrepancies in elimination results yielded by these two rules, we determine which method exhibits a stronger bias towards mass voting.
+
+\begin{algorithm}[H]
+    \caption{Dual-Mechanism Simulation \& Sensitivity Audit}
+    \label{alg:dual_simulation}
+    \SetAlgoLined
+    \KwIn{Dataset containing raw Judge Scores and Estimated Fan Votes}
+    \KwOut{Discrepancy Log, System Bias Classification}
+    
+    \For{each Competition Week in Dataset}{
+        \tcp{Phase 1: Ordinal Simulation (Rank System)}
+        Convert Judge Scores and Fan Votes into \textbf{Integer Ranks}\;
+        Compute \textit{Rank-Sum} and identify \textbf{Loser\_Rank} (Lowest Aggregate)\;
+        
+        \tcp{Phase 2: Cardinal Simulation (Percentage System)}
+        Normalize Scores and Votes into \textbf{Percentage Shares}\;
+        Compute \textit{Share-Sum} and identify \textbf{Loser\_Pct} (Lowest Aggregate)\;
+        
+        \tcp{Phase 3: Conflict Detection}
+        \If{Loser\_Rank $\neq$ Loser\_Pct}{
+            Compare the raw fan support of both potential losers\;
+            \eIf{FanVotes(Loser\_Rank) $>$ FanVotes(Loser\_Pct)}{
+                Log Discrepancy: \textbf{"Percentage System protects high-popularity outlier"}\;
+            }{
+                Log Discrepancy: \textbf{"Percentage System amplifies judges' penalty"}\;
+            }
+        }
+    }
+    \Return Aggregated Bias Statistics\;
+\end{algorithm}
+
+We conducted simulations across $N=335$ elimination weeks. The results indicate that the two mechanisms yielded divergent eliminated contestants in \textbf{60 weeks (17.91\%)} (i.e., $E_{rank} \neq E_{pct}$), suggesting that competition outcomes are highly sensitive to algorithm selection.
+
+To investigate which mechanism exhibits a stronger bias towards the public, we analyzed the winning tendencies within these 60 discrepant cases (as presented in Table \ref{tab:bias_analysis}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Analysis of Bias Direction in Discrepant Results ($N=60$)}
+    \label{tab:bias_analysis}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Outcome Scenario} & \textbf{Frequency} & \textbf{Proportion} \\
+        \midrule
+        \textbf{Percentage System} "Saved" High-Popularity Contestants & \textbf{49} & \textbf{81.7\%} \\
+        Ranking System "Saved" High-Popularity Contestants & 11 & 18.3\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Data analysis reveals that the \textbf{Percentage System significantly favors mass voting}. In controversial instances, the Percentage System incorporates the magnitude of the audience vote advantage directly into the composite score as a ratio; consequently, during the aggregation phase, it more readily overrides discrepancies arising from judges' scores. Conversely, the Ranking System retains only relative ordinal information, compressing "vote disparities" into "rank disparities," thereby mechanistically diminishing the dominance of extreme vote counts on the final outcome.
+
+\subsection{Analysis of Controversial Outcomes}
+
+To investigate the impact of the competition format on outcomes, we establish a two-tiered analytical framework encompassing "Identification" and "Simulation."
+
+We first define "Judge-Fan Discrepancy" ($D_{i,w}$) to quantify the degree of controversy associated with a contestant. For contestant $i$ in week $w$:
+\begin{equation}
+    D_{i,w} = Rank_{fan} - Rank_{judge}
+\end{equation}
+If $D_{i,w} \le -2$, indicating that the fan ranking is significantly superior to the judges' ranking, the contestant is designated as a "Fan Favorite." We identify these controversial contestants through a consistency test applied across the entire historical dataset.
+
+To transcend the limitations of anecdotal case analysis, we perform a full-sample counterfactual simulation on all "controversial contestants" ($N=125$) identified within the historical dataset.
+
+For the majority of weeks and contestants, swapping the rules does not alter the ultimate elimination outcome; however, for a subset of contestants possessing middling popularity and persistently hovering on the brink of elimination, the Ranking and Percentage systems amplify "score differentials" in distinct manners, potentially triggering divergent elimination trajectories.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{survival_change_histogram.pdf}
+        \caption{Distribution of Survival-Week Changes under Alternative Voting Rules}
+        \label{fig:survival_change_histogram}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{correction_magnitude_boxplot.pdf}
+        \caption{Correction Magnitude of Judges' Save: Impact on Controversial Contestants}
+        \label{fig:correction_magnitude_boxplot}
+    \end{minipage}
+\end{figure}
+
+Our statistical analysis reveals the following:
+
+\begin{itemize}
+    \item \textbf{Low Sensitivity:} In our simulations, a mere \textbf{13.6\%} of controversial contestants experienced a change in their survival duration due to the alteration of the scoring formula (Ranking System $\leftrightarrow$ Percentage System). This implies that for over 80\% of cases, regardless of the mathematical aggregation logic employed, the entrenched power dynamic between fans and judges suffices to determine the outcome.
+    \item \textbf{Marginal Corrective Efficacy:} For the cohort designated as "Consistent Fan Favorites," altering the scoring formula curtailed their survival duration by an average of only \textbf{0.24 weeks}. This figure is statistically negligible, confirming that fine-tuning mathematical weights fails to construct an effective defense against "fandom culture."
+\end{itemize}
+
+In contrast, the implementation of the "Judges' Save" rule exerted a far more profound impact on the overall competitive ecosystem.
+
+\begin{itemize}
+    \item \textbf{High Intervention Rate:} This rule altered the final rankings of \textbf{36.8\%} of controversial contestants, demonstrating an intervention scope nearly \textbf{3 times} that of the mathematical adjustment method.
+    \item \textbf{Potent Corrective Force:} For the "Fan Favorite" cohort, this rule reduced the average survival duration by \textbf{0.82 weeks} (see Figure \ref{fig:correction_magnitude_boxplot}). This significant negative deviation indicates that vesting judges with final adjudicative authority over the "Bottom 2" systematically filters out low-scoring contestants who survive solely on popularity, rather than merely addressing isolated extreme cases.
+\end{itemize}
+
+Statistical evidence derived from the full sample demonstrates that: the selection of the scoring algorithm (Ranking versus Percentage) exhibits high "outcome invariance" regarding competition results, exerting significant influence only on a subset of contestants with middling popularity who persistently hover on the precipice of elimination; conversely, the introduction of the "Judges' Save" mechanism generates a statistically significant corrective effect, systematically filtering out low-scoring contestants who advance solely through popularity, thereby representing the superior solution for upholding the professional standards of the competition.
+
+\subsection{Strategic Recommendations: Constructing a More Robust Hybrid Evaluation System}
+
+Synthesizing the results from the aforementioned back-testing and counterfactual simulations, we posit that future competition designs must mitigate the "amplification effect" of extreme popularity while \textbf{preserving audience engagement}. Accordingly, we propose the following recommendations.
+
+Regarding the selection between the "Ranking System" and the "Percentage System," based on our comprehensive mechanism analysis and case reviews, \textbf{we recommend prioritizing the "Rank Sum System"}.
+
+The Ranking System exhibits lower sensitivity to extreme vote disparities. Under the "Percentage System," as the vote share increases, its contribution approaches linear amplification, allowing audience votes to more easily dominate the composite score and compress variances in judges' evaluations. As shown in Table \ref{tab:bias_analysis}, within $N=60$ simulated instances of divergence between judges and fans, \textbf{81.7\%} of scenarios involved the "Percentage System rescuing high-popularity, low-scoring contestants." This indicates that the Percentage System harbors a significant systematic bias, directly translating the \textbf{magnitude} of fan votes into a composite score advantage. When a contestant secures an exceptionally high percentage of votes, this proportional dominance is sufficient to surmount any deficits in judges' scores.
+
+We recommend institutionalizing the "Judges' Final Verdict" for the Bottom 2 as a permanent protocol. When popularity dominance is potent enough to negate differences in scoring formulas, relying solely on adjusting aggregation algorithms often fails to alter the outcome. However, judicial intervention can eliminate underperforming contestants earlier at critical junctures, thereby upholding the fundamental standards of dance quality within the competition framework.
+
+In summary, we advocate for the hybrid configuration of \textbf{"Rank Sum System + Judges' Save"}: the former mitigates the hyper-amplification of vote disparities under normal circumstances, while the latter provides an operational corrective mechanism in extreme scenarios, ensuring a more stable equilibrium between "entertainment value" and "professionalism."
+
+\section{Task 3: Investigation of Performance Drivers via Dual-Target Random Forest Analysis}
+
+To analyze the impact of various factors—such as professional partners and celebrity characteristics (e.g., age, industry)—on competition outcomes, and to investigate whether these factors exert differential influences on judges' scores versus fan votes, we construct a \textbf{Dual-Target Random Forest Regression} model.
+
+\subsection{Model Selection and Mathematical Principles}
+
+In contrast to linear regression, we employ the Random Forest (RF) algorithm, primarily due to its capability to characterize non-linearities and variable interactions without requiring complex feature transformations, while mitigating the risk of overfitting induced by noise through bagging. Furthermore, the feature importance metrics facilitate the subsequent interpretation of the relative impact of each factor.
+
+Let the dataset be denoted as $D = \{(x_1, y_1), \dots, (x_n, y_n)\}$, where $x_i$ represents the feature vector (encompassing age, industry, professional partner, competition week, season, and Google Trends), and $y_i$ constitutes the target variable (either the average judges' score or the fan voting percentage).
+
+The Random Forest ensemble comprises $K$ decision trees, denoted as $\{h_k(x)\}_{k=1}^K$. For a novel input instance $x$, the final predicted value $\hat{y}$ is derived as the arithmetic mean of the predictions generated by all constituent trees:
+\begin{equation}
+    \hat{y} = \frac{1}{K} \sum_{k=1}^{K} h_k(x)
+\end{equation}
+To quantify the magnitude of influence for each factor, we employ the \textbf{Mean Decrease in Impurity (MDI)} methodology. In the context of regression trees, impurity is typically quantified by the Mean Squared Error (MSE). The importance of feature $X_j$ is calculated as the aggregated and averaged reduction in MSE contributed by that feature across all split nodes within the ensemble.
+Let $t$ represent a specific node within a tree, $N_t$ denote the sample size at that node, and $\text{MSE}(t)$ indicate the variance of the target variable at said node. When node $t$ is split into a left child node $t_L$ and a right child node $t_R$ based on feature $X_j$, the resulting reduction in impurity is defined as:
+\begin{equation}
+    \Delta I(t, X_j) = N_t \cdot \text{MSE}(t) - \left( N_{t_L} \cdot \text{MSE}(t_L) + N_{t_R} \cdot \text{MSE}(t_R) \right)
+\end{equation}
+The global importance of feature $X_j$ is defined as:
+\begin{equation}
+    \text{Imp}(X_j) = \frac{1}{K} \sum_{k=1}^{K} \sum_{t \in T_k, v(t)=X_j} \Delta I(t, X_j)
+\end{equation}
+where $v(t)$ denotes the feature utilized to split node $t$.
+
+\subsection{Model Implementation, Results, and Visualization}
+
+We trained two independent models utilizing identical input features but distinct target variables:
+\begin{enumerate}
+    \item \textbf{Judge Model}: The target variable is the weekly \textit{average judges' score}.
+    \item \textbf{Fan Model}: The target variable is the weekly \textit{estimated fan voting share}.
+\end{enumerate}
+
+Both models exhibit robust predictive accuracy; the $R^2$ values for the Judge Model and the Fan Model reached \textbf{0.6202} and \textbf{0.6302}, respectively, indicating that the selected features account for over 60\% of the variance in the competition outcomes. The detailed ranking of feature importance is presented in Table \ref{tab:feature_importance}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Feature importance comparison: judges vs. fans}
+    \label{tab:feature_importance}
+    \begin{tabular}{lrr|lrr}
+        \toprule
+        \multicolumn{3}{c}{\textbf{Judges' score model ($R^2=0.6202$)}} & \multicolumn{3}{c}{\textbf{Fan voting model ($R^2=0.6302$)}} \\
+        \cmidrule(lr){1-3} \cmidrule(lr){4-6}
+        \textbf{Rank} & \textbf{Feature} & \textbf{Importance} & \textbf{Rank} & \textbf{Feature} & \textbf{Importance} \\
+        \midrule
+        1 & \textbf{Week} & 0.4809 & 1 & \textbf{Google Trend} & 0.3745 \\
+        2 & \textbf{Age} & 0.1675 & 2 & \textbf{Week} & 0.3095 \\
+        3 & \textbf{Season} & 0.1137 & 3 & \textbf{Season} & 0.1696 \\
+        4 & Google Trend & 0.1107 & 4 & Age & 0.0635 \\
+        5 & Partner code & 0.0743 & 5 & Partner code & 0.0503 \\
+        6 & Industry code & 0.0529 & 6 & Industry code & 0.0327 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    % 第一行左图:蝴蝶图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{1_feature_importance_butterfly.pdf}
+        \caption{Feature Importance Contrast: Judges (Technical) vs. Fans (Popularity)}
+        \label{fig:butterfly}
+    \end{minipage}
+    \hspace{0.02\linewidth}
+    % 第一行右图:年龄影响图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{3_age_impact.pdf}
+        \caption{Physiological Constraints: Nonlinear Impact of Age on Judge Scores}
+        \label{fig:age_impact}
+    \end{minipage}
+    
+    % 垂直间距，控制上下两行的距离
+    \vspace{0.8cm}
+    
+    % 第二行左图:Google Trends 相关性图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{4_google_trend_correlation.pdf}
+        \caption{Digital Proxy Validation: Correlation between Search Volume and Votes}
+        \label{fig:google_corr}
+    \end{minipage}
+    \hspace{0.02\linewidth}
+    % 第二行右图:赛季趋势图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{2_season_variance_trend.pdf}
+        \caption{Evolution of Fan Voting: From Superstar Era to Balanced Era}
+        \label{fig:season_variance}
+    \end{minipage}
+\end{figure}
+
+To visually elucidate the disparities in evaluation criteria, we constructed a "Butterfly Chart" (Figure \ref{fig:butterfly}). This visualization clearly demonstrates that the mechanisms by which various factors influence judges and fans are divergent.
+
+The comparison unveils two distinct evaluation paradigms:
+\begin{itemize}
+    \item \textbf{Judicial System}: Judges place significant emphasis on \textbf{Age} (importance 0.1675). As illustrated in Figure \ref{fig:age_impact}, the scores of older contestants exhibit a distinct physiological ceiling. Concurrently, the high weight assigned to \textbf{Week} (0.4809) indicates that judges prioritize technical progression and competition longevity.
+    \item \textbf{Fan System}: As depicted in Figure \ref{fig:google_corr}, fan behavior is predominantly driven by \textbf{Google Search Trends} (importance 0.3745). This corroborates that fan voting functions largely as a reflection of external popularity. Notably, the influence of \textbf{Season} on fans (0.1696) is substantially more pronounced than its effect on judges.
+\end{itemize}
+
+Regarding the inquiry into "the magnitude of the professional partner's influence on outcomes," our model reveals that the importance of the \textbf{Partner Code} is relatively marginal (Judge Model: 0.0743; Fan Model: 0.0503).
+This implies that while a proficient partner is a prerequisite, the partner acts as a non-determinant factor compared to the celebrity's intrinsic attributes (age, renown). The "Partner Effect" is significantly weaker in magnitude than the "Star Effect."
+
+Figure \ref{fig:season_variance} elucidates why \textbf{Season} constitutes a critical predictor for fan voting. The high variance observed in early seasons indicates the presence of a "Superstar Effect," characterized by a high concentration of votes; conversely, the convergence of variance in later seasons signals a structural shift in audience engagement, evolving towards a more competitive equilibrium. By learning season-specific features, the model automatically calibrates for these generational disparities.
+
+\subsection{Conclusion of This Chapter}
+In summary, our analysis yields the following conclusions: for judges, the dominant factor is the competition progression (Week); for fans, the primary driver is external renown (Google Trends). Concurrently, judges perceive the contest as an athletic competition, significantly penalizing advanced age; fans view it as a popularity contest, largely disregarding the age factor. Furthermore, while the selection of a specific professional partner exerts a certain influence on the outcome, its weight is substantially inferior to the celebrity's personal attributes.
+
+\section{Task 4: Progress-Adaptive Dynamic Weighting (PADW) System}
+
+Traditional scoring decision models are typically static, making them ill-suited to adapt to the evolving environments and objectives inherent in protracted competitions. Relevant literature indicates that dynamic weighting mechanisms can adjust weight allocations in real-time based on distinct decision-making stages \upcite{article2}. To effectively equilibrate the tension between "Professionalism" (judges' scores) and "Entertainment" (fan votes), we construct the \textbf{Progress-Adaptive Dynamic Weighting (PADW)} system. This system employs a conditional trigger mechanism: it retains the original outcome in the absence of discrepancies, while activating specific correction algorithms solely when divergences arise between the Ranking and Percentage systems.
+
+\subsection{System Architecture and Mathematical Principles}
+
+Our analysis in Task 2 revealed that the "Ranking System" tends to obscure significant disparities in technical performance, whereas the "Percentage System" is prone to allowing the voting advantage of high-popularity contestants to overwhelm professional judgment. Addressing this issue, we introduce a \textbf{"Conflict-Triggered Runoff" mechanism}:
+
+\begin{itemize}
+    \item \textbf{Step 1 (Consensus Verification):} For contestants at the bottom, we calculate elimination outcomes using both the Ranking and Percentage systems. If both methods identify the same candidate for elimination, we adopt this result directly.
+    \item \textbf{Step 2 (Runoff Correction):} Should a discrepancy arise between the two methods (i.e., a "System Conflict"), we activate the PADW scoring model to re-evaluate the bottom two contestants (Bottom 2).
+\end{itemize}
+
+In the runoff phase, we introduce a dynamic weight $\alpha(w)$, which is derived from the \textbf{competition progression factor} $\delta_{\text{prog}}(w)$ defined in the DEE model (Section 5.1). As the season advances ($w \to \text{Finals}$), the audience base expands and becomes increasingly feverish, significantly escalating the risk of popularity "hijacking" the competition. Consequently, to uphold fairness, the weight assigned to professional judges must function as a stabilizer to counteract the exponential growth of fan voting.
+
+We define the dynamic weight $\alpha_{w}$ (Professional Authority Weight) as a function of the normalized progression factor:
+\begin{equation}
+    \alpha_{w} = \frac{\delta_{\text{prog}}(w)}{\delta_{\text{prog}}(w) + \delta_{\text{base}}}
+\end{equation}
+where $\delta_{\text{base}} \approx 0.6$ represents the baseline audience engagement. By substituting the parameter values from Section 5 (where $\delta_{\text{prog}}$ rises from 0.6 in the early season to 1.0 in the latter stages), the system dynamically adjusts the leverage exerted by the judges. To facilitate the quantification of the late-stage $\alpha_{w}$, we determine to utilize the mean value of $\tilde{\delta}_{\text{base}}$ from the semi-finals and finals for the computation of $\alpha_{w}$.
+
+\[
+\alpha_{\omega} = 
+\begin{cases} 
+\frac{0.6}{0.6 + 0.925} \approx 0.39, & \text{Early-mid stage} \\
+\frac{0.925}{0.6 + 0.925} \approx 0.61, & \text{Late stage}
+\end{cases}
+\]
+
+The final runoff score for contestant $i$ in week $w$ is calculated as follows:
+\begin{equation}
+    \text{Score}_{\text{Runoff}, i} = \alpha_{w} \cdot \tilde{S}_{\text{Judge},i} + (1-\alpha_{w}) \cdot \Delta V_{\text{Live},i}
+\end{equation}
+Here, $\tilde{S}_{\text{Judge},i}$ denotes the normalized judges' score, and $\Delta V_{\text{Live},i}$ represents the normalized fan voting share. This formulation ensures that when fan fervor reaches its zenith during the finals, the system automatically calibrates the weights to safeguard the core status of technical adjudication.
+
+\subsection{Model Implementation and Historical Validation}
+
+To validate the equity of the proposed framework, we applied the PADW system to historically controversial cases. Table \ref{tab:controversy_comparison} presents a comparative analysis of the prediction outcomes derived from the traditional Ranking System, the Percentage System, and our proposed PADW System.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Elimination Mechanisms: Analysis of Historical Controversial Cases}
+\label{tab:controversy_comparison}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lcccccll@{}}
+\toprule
+\textbf{Contestant (Season)} & \textbf{Week} & $\tilde{S}_{\text{Judge}}$ & $\Delta V_{\text{Live}}$ & \textbf{Ranking Result} & \textbf{Percentage Result} & \textbf{PADW Result} & \textbf{Historical Result} \\ \midrule
+Jerry Rice (S02) & W07 & 0.151 & 0.203 & Eliminated & Safe & \textbf{Eliminated} & Runner-up (Controversial) \\
+Billy Ray Cyrus (S04) & W01 & 0.082 & 0.113 & Safe & Eliminated & \textbf{Eliminated} & 5th Place \\
+Bristol Palin (S11) & W09 & 0.198 & 0.284 & Eliminated & Safe & \textbf{Eliminated} & 3rd Place \\
+Bobby Bones (S27) & W09 & 0.233 & 0.347 & Eliminated & Safe & \textbf{Safe} & \textbf{Winner} \\ \bottomrule
+\end{tabular}
+}
+
+\end{table}
+
+The results demonstrate that the model possesses significant corrective capabilities:
+
+\begin{enumerate}
+    \item \textbf{Rectifying the "Safe-Harbor Effect":} Under the ranking system, contestants such as Master P (S02) could survive despite abysmal scores, as integer rankings obscure the substantial skill chasm between them and their competitors. By incorporating the specific value $\tilde{S}_{\text{Judge}}$, PADW ensures that sub-par dance performances incur a proportional penalty.
+    \item \textbf{Suppressing the "Popularity Shield":} In cases involving Ty Murray or Bristol Palin, the percentage system permits massive fan bases to completely negate technical failures. Through the application of dynamic weighting $\alpha_w$, PADW statistically identifies contestants who survive solely on $\Delta V_{\text{Live}}$. For instance, under the PADW system, Billy Ray Cyrus would have triggered an elimination warning as early as Week 1, whereas under the traditional ranking system, he managed to coast to 5th place.
+\end{enumerate}
+
+\subsection{Recommendations for the Producers}
+
+Based on the preceding analysis, we strongly advocate for the adoption of the hybrid \textbf{"PADW System"} in future seasons:
+
+\begin{itemize}
+    \item \textbf{Restoration of Meritocracy:} This model effectively filters out contestants who lack technical progression yet survive solely on popularity. As demonstrated in the validation, it prevents technically inferior contestants—such as Jerry Rice—from displacing superior dancers.
+    \item \textbf{Preservation of Drama:} Through the "Conflict-Triggered" mechanism, the show can explicitly manifest the interplay between "Mass Voting" and "Professional Scoring." Announcing a "Technical Runoff" whenever the two scoring methods diverge will inject immense narrative suspense into the live broadcast.
+    \item \textbf{Balancing Fairness \& Commercial Viability:} The dynamic weighting mechanism acknowledges that while "Star Power" drives audience engagement in the early season, the finals must revert to a merit-based focus. This design safeguards the professional credibility of the "Mirrorball Trophy" while avoiding the premature alienation of the fan base during the initial stages.
+\end{itemize}
+
+\section{Strengths and Weaknesses}
+
+\subsection{Strengths}
+
+\begin{itemize}
+    \item \textbf{Innovative Macro-Micro Hybrid Reconstruction Framework:}
+    Diverging from conventional single-prediction models, this paper constructs a Macro-Micro Hybrid Estimation Model (DEE) that effectively resolves the opacity inherent in voting data. By employing DEE to capture the macroscopic temporal evolution of audience engagement, while integrating a Monte Carlo model that utilizes Google Trends as a proxy for popularity to conduct microscopic simulations, we significantly enhance the logical completeness of the data reconstruction process.
+
+    \item \textbf{High Robustness and Interpretability:}
+    Grounded in the philosophy of dynamic system state modeling, the technological era coefficients and popularity weight allocation mechanisms introduced herein not only accurately fit historical trends but also possess robust interpretability.
+
+    \item \textbf{Advanced Counterfactual Optimization Logic:}
+    The dual-mechanism counterfactual framework established in this study allows for the simulation of elimination outcomes under varying scoring protocols. This approach not only quantifies the equity deficits within current mechanisms but also offers actionable optimization strategies for producers, identifying a precise quantitative equilibrium between competitive fairness and commercial entertainment value.
+
+    \item \textbf{Effective Use of Proxy Variables:}
+    The model successfully transforms Google Trends data into prior information regarding voting distributions. This methodology for addressing missing data exhibits strong generalization capabilities and can be readily transferred to other social media-driven selection events.
+\end{itemize}
+
+\subsection{Weaknesses}
+
+\begin{itemize}
+    \item \textbf{Neglect of Real-time Emotional Dynamics:}
+    The current model is primarily predicated on macroscopic trends and search data, limiting its capacity to account for real-time emergent factors during live broadcasts (such as a contestant's sudden error during a performance). Consequently, the immediate emotional fluctuations of the audience have not yet been fully parameterized within the model's framework.
+
+    \item \textbf{Vulnerability to "Viral" Anomalies and Noise:}
+    While the Monte Carlo simulation based on Google Trends performs robustly in handling steady-state trends, it struggles to capture "viral" outbursts of public opinion. For instance, a surge in a contestant's social media heat generated by controversial remarks or personal matters unrelated to the competition may stem from "scrutiny" rather than "support." The current model homogenizes all search intensity as voting propensity, which may lead to misjudgments under conditions of extreme public opinion noise.
+\end{itemize}
+
+\section{Sensitivity Analysis}
+
+\subsection{Methodology}
+To rigorously evaluate the robustness of our Micro-Allocation Model (Equation \ref{eq:pro_map}), we conducted a high-resolution multi-round sensitivity analysis on the critical Trend Strength Coefficient ($\beta$). Within the interval $[0.1, 2.0]$ (with a step size of 0.1), we performed 15 independent rounds of Monte Carlo simulations for each $\beta$ value, executing a total of 30,000 simulation experiments. This methodology enables us not only to compute the model's average accuracy but also to effectively quantify its variance performance and stability under parameter perturbation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{sensitivity_multi_round.pdf}
+    \caption{Sensitivity Analysis: influence of Trend Strength}
+    \label{fig:sensitivity_multi_round}
+\end{figure}
+
+\subsection{Results and Interpretation}
+
+    As illustrated in Figure \ref{fig:sensitivity_multi_round}, the analysis reveals a significant non-linear correlation between "search interest" and "voting behavior":
+    
+    \begin{itemize}
+        \item \textbf{Optimal Parameter Range:} The model exhibits optimal performance within the low-sensitivity region ($\beta \in [0.1, 0.3]$). Specifically, at $\beta=0.1$, the model's average prediction accuracy reaches a peak of 88.95\%.
+        \item \textbf{High Stability:} Within the aforementioned optimal interval, the standard deviation of accuracy is minimal ($\sigma \approx 0.007$). This indicates that the prediction results possess high robustness and reproducibility, remaining largely impervious to the stochasticity of random seeds in the Monte Carlo simulations.
+        \item \textbf{Confirmation of the "Damping Effect":} The data demonstrates that as $\beta$ exceeds 0.5, prediction accuracy exhibits a significant monotonic decline (dropping to approximately 68.5\% at $\beta=2.0$). This phenomenon provides compelling evidence for the law of \textbf{Diminishing Marginal Utility} regarding fan attention: viral surges in search traffic triggered by controversies or sudden events do not linearly translate into actual votes. A lower $\beta$ value effectively functions as a \textbf{Low-pass Filter}, which, while efficiently suppressing short-term traffic noise, accurately captures the stable support signals from the core fan base.
+    \end{itemize}
+
+    % 插入两页空白，用于conclusion和references之间的间隔
+    %将这两页替换成你们的学术海报或者彩页
+    \clearpage
+    \includepdf[pages=-]{memo.pdf}
+
+    %\input{Memo.tex}
+    \newpage
+    % 参考文献，此处以 MLA 引用格式为例
+    %行文到此处，按照美赛的惯例是需要插入1-2张海报的，但是我这里并没有制作海报的模板
+    %这是因为LaTeX生成的学术海报一般较大，为A1或者A0,且内容密度较高，如果贸然将版面改为A4,会导致内容过密,影响阅读体验
+    %因此，我在main.tex中插入了两页空白用于替代彩页的位置
+    %当彩页在其他软件中绘制完毕后，导出pdf格式将这两页进行替换即可
+    %并不是LaTeX不能生成a4格式的海报或者彩页
+    %只是对于非常自由的排版，其他专业的海报软件如ps，显然能更好的满足需求，所谓“适合的才是最好的”
+    %------------------------------------------------------------------------------------
+    \clearpage %另起一页继续写。这时,你最好使用“\clearpage”
+    \bibliographystyle{unsrt} % 推荐使用 unsrt (按引用顺序排序)
+    \bibliography{references/refs.bib}  
+
+
+
+    \iffalse
+    \begin{center}
+        The following codes are written by \textbf{MATLAB}, which is to collect the
+        data.
+        \appendix
+    \end{center}
+    \fi
+    \appendix
+
+\newpage
+    \section*{\centering
+    Use of AI}
+    \addcontentsline{toc}{section}{Use of AI}
+
+This section documents the interactions between the author and the AI assistant (Google Gemini 3) throughout the writing of this paper. The dialogue is organized in a question-and-answer format to demonstrate how AI was incorporated into different stages of the research.
+
+\subsection*{Conceptual Analysis and Strategy}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 1: Robustness of Different Scoring Mechanisms},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "Mathematically compare 'Rank-based' and 'Percentage-based' scoring systems. Specifically, how does each system handle extreme outliers where a contestant has very high popularity but very low technical skill, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini explained that percentage-based systems tend to amplify the lead of popular contestants (the Matthew Effect), whereas rank-based systems act as a variance-smoothing filter.
+
+    Based on this insight, we designed the \textbf{Dual-Mechanism Counterfactual Simulation (DMCS)} to quantify the fairness of different scoring rules.
+\end{tcolorbox}
+
+\subsection*{Model Selection and Feature Analysis}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 2: Identifying Drivers of Elimination},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "I want to determine whether judges' scores or viewer votes have a higher impact on a contestant's survival. Which machine learning model is best for quantifying these non-linear relationships and providing feature importance, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini recommended using a Random Forest Regressor due to its ability to handle multi-collinearity and provide "Gini Importance" scores.
+
+    This recommendation led to the development of our \textbf{Dual-Target Random Forest (DTRF)} model, which identified "Internet Popularity" as the dominant driver in later seasons.
+\end{tcolorbox}
+
+\subsection*{Code Implementation Support}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 3: Python Implementation of Monte Carlo Simulations},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "Provide a Python code template using numpy to simulate 10,000 voting scenarios based on a Dirichlet distribution, where the concentration parameters are derived from search trend indices, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini provided a high-performance vectorized code snippet using \texttt{numpy} and suggested methods for calculating 95\% confidence intervals for the simulated results.
+
+    We adapted this code structure for all simulations presented in Task 1 and Task 2.
+\end{tcolorbox}
+
+\subsection*{Writing Assistance and Translation}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 4: Translation of the "Report on Use of AI"},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "I have drafted my AI usage report in Chinese. Could you please help me translate it into formal academic English to ensure it meets the submission requirements for the 2026 MCM/ICM competition, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini translated the entire AI report from Chinese to English, ensuring that the descriptions of our interactions (such as queries about the STG-MC and DEE models) were articulated with professional terminology and logical clarity.
+\end{tcolorbox}
+
+\subsection*{Conclusion on AI Usage}
+The AI assistant supported this project by offering suggestions on algorithm design (Random Forest), mathematical conceptualization (Scoring Mechanisms), and code-level implementation (Monte Carlo Simulations). Nevertheless, the authors independently conducted all key research design choices, interpreted the data, and validated the final conclusions to uphold academic integrity and rigor.
+\end{document}

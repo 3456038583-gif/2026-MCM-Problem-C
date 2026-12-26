@@ -1,0 +1,144 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- 中文支持宏包 (必须使用 XeLaTeX 编译) ---
+\usepackage{ctex}
+
+% --- 页面设置 ---
+\usepackage[a4paper, top=3cm, bottom=3cm, left=3cm, right=3cm]{geometry}
+
+% --- 基础宏包 ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+% --- 图形与绘图宏包 ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc, fadings}
+
+% --- 定义渐变遮罩 ---
+\tikzfading[name=fade to white,
+    top color=transparent!100,
+    bottom color=transparent!0]
+
+% --- 其他宏包 ---
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+% --- 段落与样式设置 ---
+\setlength{\parindent}{0pt} % Memo 通常不需要首行缩进
+\setlength{\parskip}{1em}   % 段落间距
+\pagestyle{empty}           % 移除页码
+
+% --- 自定义 MEMO 字段 ---
+\newcommand{\memoto}[1]{\def\memotovalue{#1}}
+\newcommand{\memofrom}[1]{\def\memofromvalue{#1}}
+\newcommand{\memodate}[1]{\def\memodatevalue{#1}}
+
+% 初始化为空
+\def\memotovalue{}
+\def\memofromvalue{}
+\def\memodatevalue{}
+
+% --- 自定义头部布局 ---
+\newcommand{\makeheader}{
+    \shorthandoff{"}
+    % >>>>> 背景图代码 <<<<<
+    \begin{tikzpicture}[remember picture, overlay]
+        % 1. 放置真实图片
+        \node[anchor=north, inner sep=0pt] (HeaderImg) at (current page.north)
+            { \includegraphics[width=\paperwidth, keepaspectratio]{Background2.png} };
+
+        % --- 参数设置：遮罩抬升高度 ---
+        \def\maskheight{1cm}
+
+        % 2. 渐变遮罩部分 (上层)
+        \fill[white, path fading=fade to white]
+            (HeaderImg.north west) rectangle ($(HeaderImg.south east) + (0, \maskheight)$);
+
+        % 3. 纯白遮挡部分 (下层)
+        \fill[white]
+            (HeaderImg.south west) rectangle ($(HeaderImg.south east) + (0, \maskheight) + (0, 1mm)$);
+    \end{tikzpicture}
+    % >>>>> 代码结束 <<<<<
+
+    \begin{flushleft}
+        % 1. MEMORANDUM 标题
+        \centerline{\Huge\bfseries MEMORANDUM}
+        \vspace{1.5em}
+
+        % 2. 头部字段 (已按要求移除 Subject)
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}ll}
+            \textbf{致 (To):}      & \memotovalue      \\
+            \textbf{由 (From):}    & \memofromvalue    \\
+            \textbf{日期 (Date):}  & \memodatevalue    \\
+        \end{tabular}
+    \end{flushleft}
+    \vspace{0.5em}
+    \hrule height 1pt % 分割线
+    \vspace{1.5em}
+}
+
+% --- 填写内容 (来自 memo(1).docx) ---
+\memoto{《与星共舞》(DWTS) 节目组制作委员会}
+\memofrom{Team \#2631374} % 注意 # 号转义
+\memodate{2026年2月2日}
+
+\begin{document}
+
+    \makeheader
+
+    % --- 1. Introduction ---
+    \textbf{1. 引言 (Introduction)}
+
+    作为专业舞蹈竞技与真人秀娱乐深度耦合的行业标杆，《与星共舞》（DWTS）正面临着愈发严峻的制度公信力挑战，其核心矛盾在于\textbf{技术评估与民意偏好之间的失衡}。为了在保留观众参与热度的同时捍卫节目的专业底线，本团队开发了一套\textbf{多阶段数据重构与评价优化框架}。该框架旨在量化潜在的投票逻辑，并为节目组提供具备统计学支撑的优化路径。
+
+    % --- 2. Summary of Findings ---
+    \textbf{2. 发现摘要：解密潜在动态 (Summary of Findings)}
+
+    我们的研究依托于\textbf{动态参与度演化模型 (DEE)}与\textbf{STG-MC 算法}，对高度保密的粉丝投票数据进行了高精度的反演与估算：
+
+    \begin{itemize}
+        \item 该框架在历史淘汰结果的回测中表现出卓越的鲁棒性，预测准确率高达 \textbf{89.42\%}。
+        \item 模拟实验揭示，现行的“百分比制”计分逻辑显著放大了\textbf{马太效应}。在这种分配机制下，人气溢出效应会迅速稀释专业评分的权重，导致技术评价在极端的流量分布面前产生“统计失效”。
+    \end{itemize}
+    
+    这说明了观众参与投票并非单纯为了决定胜负，而是为了追求一种“参与感”。
+
+    % --- 3. Strategic Recommendations ---
+    \textbf{3. 策略建议：韧性结构改革 (Strategic Recommendations)}
+
+    基于上述实证分析，我们建议针对现有评价体系进行如下结构化改进，以增强其对异常人气波动的抗干扰能力：
+
+    \begin{itemize}
+        \item \textbf{实施“排名求和制 (Rank Sum Method)”以替代百分比制}：建议将评价维度从“原始票数比例”向“序数排名”转化。它能够有效平滑因粉丝基数导致的极端离群值（Outliers），确保具备顶尖技术水准的选手不会因短期的人气断层而丧失晋级资格，从而维持竞技结果的科学性。
+
+        \item \textbf{制度化“评委救赎”机制 (Judges' Save) 的必要性}：将“评委救赎”机制确立为修正民意偏差的最后一道防线。实证模拟显示，该规则的引入能显著降低专业人才的非正常流失率，是平衡节目娱乐属性与专业标准的核心手段。
+    \end{itemize}
+
+    % --- 4. New Paradigm ---
+    \textbf{4. 拟议评价范式 (Proposed Evaluation Paradigm)}
+
+    依托前述模型的量化实证结果，本团队针对性地构建了一套兼顾公平性与稳健性的新型评价范式：
+
+    \begin{itemize}
+        \item \textbf{实施“进度自适应动态权重系统 (PADW)”}：建议弃用全赛季统一的分配模式。在赛季初期可倾向于观众分以获取热度，而在半决赛及决赛阶段，应将评委权重的比例动态提升。这能确保最终的优胜者在技术层面无懈可击。
+
+        \item \textbf{引入“排名制与百分比制”双轨计算}：当两种算法得出的淘汰名单出现分歧时，系统应自动发出预警。
+    \end{itemize}
+
+    % --- 5. Conclusion ---
+    \textbf{5. 结论 (Conclusion)}
+
+    通过上述数据驱动的机制微调，DWTS 能够构建一个更具韧性的评价生态。这不仅能保护核心观众的互动热情，更能确保节目的专业价值在流量时代得到制度化的尊重。
+    
+    机制的公正性是节目品牌资产的核心，一旦“人气压倒技术”成为常态，则必定导致节目内容走向低端娱乐化。我们的方案旨在真正实现“星”光与“艺”术的完美共振。
+
+    \vspace{2em}
+    诚挚地，
+
+    MCM 建模团队成员
+
+\end{document}

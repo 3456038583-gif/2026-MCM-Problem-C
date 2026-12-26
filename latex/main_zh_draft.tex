@@ -1,0 +1,1011 @@
+% !TEX program = xelatex
+
+%模板中需要使用Xelatex编译两次，所以可以反复尝试编译
+\documentclass[12pt]{article} % 官方要求字号不小于 12 号，此处选择 12 号字体
+% \linespread{1.1} %可选：设置行间距1.1倍
+% 本模板不需要填写年份，以当前电脑时间自动生成
+% 请在以下的方括号中填写队伍控制号
+\usepackage[2631374]{easymcm} % 载入 EasyMCM 模板文件
+\raggedbottom % 避免页面拉伸导致 mdframed 分割时出现 Infinite glue shrinkage 警告
+\problem{C} % 请在此处填写题号
+% \usepackage{mathptmx}  % 这是 Times 字体，中规中矩
+\usepackage{
+    palatino
+} % mathpazo 这palatino是 COMAP 官方杂志采用的更好看的 Palatino 字体，可替代以上的 mathptmx 宏包
+\usepackage{pdfpages}
+\usepackage{longtable} %长表格包
+\usepackage{url}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{listings} %代码排版包
+\usepackage{paralist} %压缩列表环境包（紧凑列表）
+\usepackage{makecell} %表格换行包
+\usepackage{multirow} %表格排版包
+\usepackage{cite}
+%\usepackage{fourier} %使用花里胡哨符号的宏包
+%------------------------------------------代码排版包(待研究)
+%    \usepackage{minted}  %代码排版包
+%    \usepackage{caption} %浮动体包
+%    \usepackage{xcolor}
+\usepackage{matlab-prettifier} %MATLAB代码排版包
+\usepackage{tcolorbox} %美丽盒子包
+%    \tcbuselibrary{skins}
+%    \tcbuselibrary{minted}
+\tcbuselibrary{listings,skins,breakable,xparse}
+%    \usemintedstyle{lovelace} %特定代码配色环境
+%\tcbuselibrary{breakable}
+
+\usepackage{pgfornament} %花样装饰包(待研究)
+\usepackage[ruled, linesnumbered]{algorithm2e} %伪代码排版包
+\usepackage{tikz} %绘图包
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{wrapfig} %图文环绕包
+\usepackage{float} %精确位置控制包
+\usepackage{lettrine} %首字下沉包
+%-------------------------------------------交叉引用实现包
+\usepackage{hyperref}
+\usepackage{cleveref}
+%\usepackage[fontset=ubuntu,scheme=plain]{ctex}
+\usepackage[fontset=fandol,scheme=plain]{ctex} 
+% --------- English as default (captions/heads) ---------
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\refname}{References}
+\renewcommand{\appendixname}{Appendix}
+\renewcommand{\algorithmcfname}{Algorithm}
+
+\graphicspath{{img/}} % 此处{img/}为相对路径，注意加上“/”
+\let\itemize\compactitem{}
+\let\enditemize\endcompactitem{}
+%-------------------------------------------附录代码排版盒子（起）
+\tcbset{ mylist/.style = { colframe = gray, colback = white, coltitle = black, colbacktitle = white, listing only, attach boxed title to top center = {yshift = -\tcboxedtitleheight/2}, enhanced, drop fuzzy shadow, left = 6.5mm, breakable, fonttitle=\small\bfseries, before skip=20pt plus 2pt, after skip=20pt plus 2pt, }, example/.style 2 args = { mylist, title = {Listing \thetcbcounter: #1}, label = {#2}, }, }
+
+% MATLAB 代码盒子
+\newtcblisting[auto
+counter,
+number
+within
+=
+section,
+list
+inside
+=
+mcode]{matlab}[3][]{%
+listing options = { style = Matlab-editor, numbers = left, numberstyle = \footnotesize\color{darkgray}\fontfamily{pcr}\selectfont, basicstyle = \footnotesize\fontfamily{pcr}\selectfont, breaklines = true, breakatwhitespace = true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space} }, overlay = {\begin{tcbclipinterior}\fill[blue!15!white] (frame.south west) rectangle ([xshift=5.3mm]frame.north west);\end{tcbclipinterior}}, example = {#2}{#3}, #1 }
+
+% Python 代码盒子
+\newtcblisting[auto
+counter,
+number
+within
+=
+section,
+list
+inside
+=
+pcode]{python}[3][]{%
+listing options = { language = Python, numbers = left, numberstyle = \footnotesize\color{darkgray}\fontfamily{pcr}\selectfont, basicstyle = \footnotesize\fontfamily{pcr}\selectfont, keywordstyle = \color{blue!80!black}\bfseries, commentstyle = \color{green!50!black}, stringstyle = \color{red!60!black}, showstringspaces = false, emphstyle = \color{orange!60!black}, emph = {self, cls, True, False, None}, breaklines = true, breakatwhitespace = true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space} }, overlay = {\begin{tcbclipinterior}\fill[blue!15!white] (frame.south west) rectangle ([xshift=5.3mm]frame.north west);\end{tcbclipinterior}}, example = {#2}{#3}, #1 }
+%-------------------------------------------附录代码排版盒子（止）
+
+% AI报告专用代码高亮样式（无边框，支持跨页）
+\lstdefinestyle{ai_python_style}{ language = Python, numbers = none, % 去掉行号
+basicstyle = \footnotesize\fontfamily{pcr}\selectfont, keywordstyle =
+\color{darkblue}
+\bfseries, commentstyle =
+\color{darkgreen}
+, stringstyle =
+\color{red!60}
+, showstringspaces = false, emphstyle =
+\color{orange!60}
+, emph = {self, cls, True, False, None}, breaklines = true, breakatwhitespace =
+true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space}, frame = none, % 无边框
+backgroundcolor =
+\color{white}
+, xleftmargin = 0pt, xrightmargin = 0pt, framexleftmargin = 0pt, framexrightmargin
+= 0pt, framextopmargin = 0pt, framexbottommargin = 0pt }
+
+\lstdefinestyle{ai_matlab_style}{ style = Matlab-editor, numbers = none, % 去掉行号
+basicstyle = \footnotesize\fontfamily{pcr}\selectfont, breaklines = true, breakatwhitespace
+= true, postbreak = \mbox{\textcolor{gray}{$\hookrightarrow$}\space}, frame = none, % 无边框
+backgroundcolor =
+\color{white}
+, xleftmargin = 0pt, xrightmargin = 0pt, framexleftmargin = 0pt,
+framexrightmargin = 0pt, framextopmargin = 0pt, framexbottommargin = 0pt }
+
+\lstnewenvironment{ai_python}[1][]{\lstset{style=ai_python_style, #1}}{}
+
+\lstnewenvironment{ai_matlab}[1][]{\lstset{style=ai_matlab_style, #1}}{}
+
+\newcommand{\upcite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}}
+\crefname{equation}{eq}{eqt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+\crefname{figure}{fig}{figt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+\crefname{subfigure}{fig}{figt}
+\renewcommand{\cref}[1]{\labelcref{#1}\namecref{#1}}
+
+%\newcommand{\upcite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}} %
+\title{Beyond the Spotlight: Quantifying the Trade-off Between Merit and Popularity} % 标题
+
+% 如需要修改题头（默认为 MCM/ICM），请使用以下命令（此处修改为 MCM）
+%\renewcommand{\contest}{MCM}
+
+%--------------------------------------------文档开始
+\begin{document}
+    % 此处填写摘要内容
+   \begin{abstract}
+
+《与星共舞》（DWTS）是一档融合专业舞蹈竞技与真人秀娱乐的节目，但却因为其“人气压倒技术”的现象频发而陷入公平性争议。我们团队致力于在不透明的粉丝投票数据下，分析不同的评分机制，从而揭示评分机制的内在逻辑，并提出相应的改进方案。
+
+针对问题一，\textbf{我们首创了一套“宏观-微观混合重构框架”以破解粉丝投票的“黑盒”}。不同于传统的单一代理变量方法，我们首先构建\textbf{ DWTS Engagement Estimator（DEE）}模型，引入了收视观众基数、技术代际系数、赛程进度因子以及社交爆发系数这四个参数，从宏观上精确锁定了各赛季的投票总量池，并根据外部公开的部分现有公开数据集进行模型验证。随后，我们通过爬取到的各选手在比赛当期的\textbf{Google1 Trends}数据作为人气代理变量，构建基于\textbf{搜索趋势引导的蒙特卡洛模拟}算法，从微观上模拟每位选手的得票分布情况。接着，通过该重构框架对历史淘汰结果进行预测，一致性达\textbf{89.42\%}，证明该重构框架的有效性。此外，我们通过引入\textbf{$CI_{i,t}$}与\textbf{$SNR_{i,t}$}来衡量不确定性，得出有95\%把握认为投票总量在预测区间内且该确定性对于每位选手/每周并不保持一致。
+
+针对问题二，我们构建了\textbf{双机制反事实模拟（DMCS）}框架，对比分别应用两种机制的争议案例得出\textbf{百分比制}更倾向于粉丝投票。研究发现，两种票数合并机制仅对人气中间且濒临淘汰的选手有较大的影响。
+通过引入评委决定机制可以显著降低“高分低人气”选手的淘汰风险，达到显著的修正效果。最后，我们推荐未来采用\textbf{”排名求和制+评委拯救“}的方法，可以有效抑制票差过大且纠正极端情形。
+
+针对问题三，我们应用\textbf{双目标随机森林回归（DTRF）}模型，分别以评委打分和重构的观众投票为因变量进行特征重要性分析。结合该模型，我们得出与名人年龄和名气相比职业舞者因素对名人比赛表现影响较小。
+此外，粉丝投票以选手的名气（Google搜索指数）为主，而评委则高度关注赛程进度。
+
+针对问题四，我们构建了进度\textbf{自适应动态权重评分系统}。该机制仅在分别应用排名制和百分比制存在分歧时使用，且对于比赛的不同时期动态调整评委分与观众分的权重比例。模拟结果表明，新体系在保留观众参与感的同时，将不可预测的“爆冷”概率大幅度降低，有效平衡了节目的受众吸引力与竞赛公平性。
+
+最后，我们对模型进行了灵敏度分析并用memo向节目制作方提出未来季节目具体实施方案。
+
+\textbf{关键词：} 投票数据重构；DEE模型；Google1 Trend； 蒙特卡洛模拟； 随机森林； 动态权重系统
+\end{abstract}
+    \maketitle % 生成 Summary Sheet
+
+    \tableofcontents % 生成目录
+    % 正文开始
+    % Chapter 1: Introduction
+    \section{Introduction}    \subsection{Problem Background}
+
+
+    %---------------------------------图文环绕（右上角嵌图）
+    \begin{wrapfigure}[14]{r}{0.52\textwidth}
+        \vspace{0ex}
+        \centering
+        \includegraphics[width=\linewidth]{background.pdf}
+        \caption{Problem Background}
+        \label{fig:problem_background}
+    \end{wrapfigure}
+
+
+    在《与星共舞》(DWTS)第27季决赛中，评分常年垫底的电台明星鲍比·邦斯(Bobby Bones)击败了技术完美的职业舞者夺冠。这并非孤例，第2季的杰里·赖斯(Jerry Rice)也曾凭借类似的"人气"多次幸存。这种由观众支持引发的"逆袭"，让专业评委的权威性受到了前所未有的挑战。
+    %In the Season 27 finale of "Dancing with the Stars", radio personality Bobby Bones, who consistently held the lowest technical scores, defeated technically perfect dancers to win the championship. This was not an isolated incident; in Season 2, Jerry Rice also achieved a similar "survival" miracle driven by popularity. These "upsets" fueled by audience support have challenged the authority of professional judges like never before.
+
+
+    但很难准确衡量这种现象的机制，因为粉丝投票(Fan Votes)数据始终是未知且保密的黑盒。此外，不同的计分规则（如排名制与百分比制）究竟在多大程度上放大了这种"人气效应"，或者是否存在更公平的机制来平衡专业性与娱乐性，也不是一目了然的。
+    %However, it is difficult to accurately measure the mechanism of this phenomenon because the Fan Votes data remains an unknown and confidential "black box". Furthermore, it is not immediately obvious to what extent different scoring rules (such as the Ranking System versus the Percentage System) amplify this "popularity effect," or whether a fairer mechanism exists to balance professionalism with entertainment.
+
+    \subsection{Restatement of the Problem}
+
+    基于提供的数据集，其中包含评委评分和选手的统计信息，我们需致力于解决以下关键问题：
+    % Predicated upon the provided dataset, which encompasses adjudicators' scores and contestants' demographic profiles, we are tasked with addressing the following pivotal objectives:
+
+    \begin{itemize}
+        \item 建立数学模型以推算未知的粉丝投票数据；验证模型预测的淘汰名单与实际结果的一致性，并量化估算值的确定性水平。
+        % Establish a mathematical model to infer unknown fan voting data; verify the consistency between model-predicted elimination lists and actual results, and quantify the certainty level of estimated values.
+
+        \item 对比分析"排名制"与"百分比制"两种计分聚合方法的差异，判定哪种方法更倾向于受粉丝投票影响；并针对历史争议案例（如 Jerry Rice）进行反事实模拟，分析在规则互换或引入"评委拯救"机制下的潜在结果，从而为未来赛季推荐最佳计分策略。
+        % Compare and analyze the differences between the "ranking system" and "percentage system" scoring aggregation methods to determine which is more susceptible to fan voting influence; conduct counterfactual simulations for historical controversial cases (e.g., Jerry Rice) to analyze potential outcomes under rule exchanges or the introduction of a "judge save" mechanism, thereby recommending optimal scoring strategies for future seasons.
+
+        \item 利用推演出的粉丝投票数据，探究职业舞者及名人的特征（如年龄、行业等）对比赛表现的影响；进行差异化分析，以确定这些协变量对评委评分和观众投票的影响是一致的还是存在分歧。
+        % Utilize the inferred fan voting data to investigate how characteristics of professional dancers and celebrities (such as age, industry, etc.) affect competition performance; conduct differentiated analysis to determine whether the impacts of these covariates on judge scores and audience votes are consistent or divergent.
+
+        \item 设计一套全新的评分体系，在结合粉丝投票与评委评分的基础上，优化公平性或提升观众参与度，并论证该方案值得制作方采纳的理由。
+        % Design a novel scoring system that combines fan voting and judge scores to optimize fairness or enhance audience engagement, and provide justification for why the production team should adopt this approach.
+    \end{itemize}
+
+
+    \subsection{Our Work}
+    本文构建了一个从数据重构到机制优化的系统性分析框架。首先，在数据预处理阶段，整合了比赛原始记录、通过Python爬取的Google Trends搜索热度以及媒体公开的投票数据，建立了宏观-微观混合估算体系：利用观众参与度演化模型（DEE）宏观测算投票总量，并结合蒙特卡洛模拟微观重构选手的具体得票分布。随后，通过历史数据的模型回测与确定性量化模型（Task 1）验证了估算结果的稳健性。在此基础上，通过反事实模拟框架（Task 2）对比分析了排名制与百分比制对比赛结果的扰动及争议性案例；同时采用随机森林模型（Task 3）剖析了评分与投票背后的驱动因素。最后，基于上述分析，提出了进度自适应动态权重系统（PADW模型）（Task 4），为未来赛季提供了平衡专业性与娱乐性的优化策略。
+
+    %---------------------------------流程图（左右并排，单标题）
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1.0\textwidth]{OurWork.pdf}
+        \caption{Our work}
+        \label{fig:ourwork}
+    \end{figure}
+    %--------------------------------假设部分较复杂的无序列表
+    
+    \section{Assumptions and Explanations}
+
+    \textbf{\textit{Assumption} 1:} \textbf{We assume that Google Trends 搜索数据是反映实际粉丝投票行为的有效且成比例的代理指标。}
+    
+    由于真实的粉丝投票数据是一个严格保密的“黑盒” ，我们假设选手在 Google 上的相对搜索热度能够客观反映公众的关注度及潜在投票意愿 。虽然搜索行为并不等同于最终的投票动作（非 1:1 对应），但我们假设两者之间存在显著的正相关性，这允许我们利用非线性函数将搜索指数映射为微观层面的获票概率分布（如正文公式\ref{eq:pro_map}所示）。
+
+    \textbf{\textit{Assumption} 2:} \textbf{We assume that “投票-收视转化率”(VVR) 的演变遵循技术决定论，且与同类头部真人秀节目具有可比性。}
+
+    在构建 观众参与度演化模型 (DEE) 时 ，我们将源自《美国偶像》(American Idol) 的历史“技术代际系数” ($\mu_{era}$) 迁移应用到了《与星共舞》中 。我们假设，通信技术的进步（如短信投票、社交 App 普及、流媒体互动）对受众参与度的驱动模式在美国同类竞技真人秀市场中是普适的，不因节目类型的细微差异而改变。在构建 观众参与度演化模型 (DEE) 时 ，我们将源自《美国偶像》(American Idol) 的历史“技术代际系数” ($\mu_{era}$) 迁移应用到了《与星共舞》中 。我们假设，通信技术的进步（如短信投票、社交 App 普及、流媒体互动）对受众参与度的驱动模式在美国同类竞技真人秀市场中是普适的，不因节目类型的细微差异而改变。
+
+    \textbf{\textit{Assumption} 3:} \textbf{We assume that 数据集中的“淘汰 (Eliminated)”状态严格对应当周最低的综合得分。}
+
+    官方数据集并未提供被淘汰选手的具体得票排名 。为了验证我们模型在 任务一 中的有效性，我们假设在特定周次被淘汰的选手，其综合得分（无论是基于当时的排名制还是百分比制）严格处于所有参赛者中的最后一位。这使得我们可以利用历史淘汰名单作为“基本真值” (Ground Truth) 来计算预测准确率。
+
+    \section{Notations}
+    Some important mathematical notations used in this paper are listed in \Cref{tb:notations}.
+    %上部对于table的处理使用了交叉引用可以实时更改序号
+    \begin{table}[H]
+        \begin{center}
+            \renewcommand{\arraystretch}{1.2}
+            \caption{Notations used in this paper}
+            \label{tb:notations}
+            % 修正了列格式：中间列改为 m{11.5cm} 以允许长文本自动换行
+            \begin{tabular}{c m{11.5cm} c}
+                \toprule[2pt]
+                \multicolumn{1}{m{1.5cm}}{\centering \textbf{Symbol}} 
+                & \multicolumn{1}{m{11.5cm}}{\centering\textbf{Description}} 
+                & \multicolumn{1}{m{1.5cm}}{\centering \textbf{Units}} \\
+                \midrule
+                $s, w, i$ & Indices for season ($s$), week ($w$), and contestant ($i$) & Integer \\
+                $\hat{V}_{s,w}$ & Estimated total fan votes for season $s$, week $w$ & Million \\
+                $A_{s,w}$ & Nielsen Live+SD viewership audience base & Million \\
+                $\mu_{era}(s)$ & \textbf{Era Coefficient}: Tech-environment impact on voting behavior & Ratio \\
+                $\delta_{prog}(w)$ & \textbf{Progression Factor}: Viewer engagement growth over weeks & $0 \sim 1$ \\
+                $\gamma_{viral}(s)$ & \textbf{Viral Multiplier}: Impact of social media phenomenon & $\ge 1$ \\
+                $S_{i}$ & Google Trends search volume index for contestant $i$ & $0 \sim 100$ \\
+                $\beta$ & \textbf{Trend Strength Coeff.}: Sensitivity of votes to search trend & Constant \\
+                $P_{i}$ & Probability of a vote being cast for contestant $i$ & $0 \sim 1$ \\
+                $D_{i,w}$ & Discrepancy between fan rank and judge rank (Fan - Judge) & Integer \\
+                $\alpha_{w}$ & \textbf{Dynamic Weight}: Weight assigned to Judge Scores in PADW & $0 \sim 1$ \\
+                \bottomrule[2pt]
+            \end{tabular}
+    
+            \begin{tablenotes}
+                \footnotesize \item[*] *Only key parameters are listed here. Other specific variables and local constraints will be defined in their respective sections.*
+            \end{tablenotes}
+        \end{center}
+    \end{table}
+    \vspace{-1.2cm}%在\end{table}下加一行\vspace{-1cm} 其中-1的作用是缩短与下方文字距离的 切记！必须是负数
+
+    \section{Data preprocessing and Analysis}
+    To ensure the reliability of the model and the validity of the subsequent analysis, we performed rigorous cleaning, integration, and transformation on the raw dataset provided (2026\_MCM\_Problem\_C\_Data.csv) and the external auxiliary data.
+
+    \subsection{Data Cleaning and Standardization}
+    The raw data contains irregularities such as missing values, inconsistent text formats, and mixed data types. We implemented the following preprocessing protocols:
+    
+    \begin{itemize}
+        \item \textbf{Distinction between Elimination and Absence:} 
+        According to the dataset description, a score of 0 indicates that a contestant was eliminated, whereas missing records (NaN) imply no competition data for that week. We applied a logical filter to distinguish these cases accurately. Specifically, weeks with valid participation were identified as ``Active Contestants,'' ensuring that 0-scores are treated as valid result indicators rather than missing data, while actual NaNs were excluded to prevent calculation errors.
+        
+        \item \textbf{Text Normalization:} 
+        To resolve inconsistencies in string formatting (e.g., case sensitivity like ``Week1'' vs. ``week1''), all categorical fields and column headers were converted to lowercase and stripped of leading/trailing whitespace. This ensured index integrity during data merging.
+    \end{itemize}
+
+    \subsection{Multi-source Data Integration}
+    Recognizing that fan votes are heavily influenced by celebrity popularity, we introduced external data from Google Trends to approximate public interest.
+    
+    \begin{itemize}
+        \item \textbf{External Data Fusion:} 
+        We acquired search volume indices for all contestants via Google Trends. To address naming inconsistencies between the official dataset and search queries, a fuzzy matching algorithm was employed to map search trends to specific celebrities.
+        
+        \item \textbf{Temporal Alignment:} 
+        The search volume data, originally time-series based, was aggregated into a weekly granularity to align with the show's episodic structure (Week 1, Week 2, etc.). Missing trend values were imputed using mean substitution to maintain sample completeness.
+    \end{itemize}
+    
+    \subsection{Data Collection}
+
+    \begin{table}[htbp]
+        \centering
+        % 表格标题
+        \caption{Data Sources and Access Links}
+        \label{tb:data_sources}
+        
+        % 使用 resizebox 确保表格宽度自适应页面，与你之前的风格保持一致
+        \resizebox{0.9\textwidth}{!}{
+            \begin{tabular}{l l} % l表示左对齐，如果内容过长可改为 p{8cm} 这种固定宽度
+                \toprule[1.5pt]  % 顶线，加粗
+                
+                % 表头
+                \textbf{Data Name} & \textbf{Source URL} \\ 
+                
+                \midrule[1pt]    % 中线
+                
+                % 表格内容
+                Player Popularity (选手热度) & \url{https://trends.google.com} \\
+                
+                % 增加一点行间距让表格不那么拥挤 (可选 [1ex])
+                Show Ratings Seasons 1-21 (节目收视率 1-21季) & \url{https://www.tvtango.com} \\
+                
+                Show Ratings Seasons 22-34 (节目收视率 22-34季) & \url{https://tvseriesfinale.com} \\
+                
+                \bottomrule[1.5pt] % 底线，加粗
+            \end{tabular}
+        }
+    \end{table}
+
+\section{任务一：潜在粉丝投票数据的重构}
+
+为了重构高度保密的粉丝投票数据，我们提出了一种\textbf{“宏观-微观混合框架” (Hybrid Macro-Micro Framework)}。这一框架的核心逻辑是：首先建立宏观模型估算\textbf{投票总量}，随后引入微观\textbf{蒙特卡洛模拟}（Monte Carlo）在约束条件下生成投票分配样本，从而确定每位选手的\textbf{相对份额}。
+
+\subsection{宏观总量估算：观众参与度演化模型 (DEE)}
+
+在分析《与星共舞》（DWTS）的数据时，核心难点在于重构观众投票总量。本模
+型以每期的收视观众规模为基础输入，我们构建了 DWTS 参与度估算器 (DWTS
+Engagement Estimator, DEE)。该模型以每期的收视观众规模为基础输入；通过“时
+代系数、赛程进度、社交爆发”等机制刻画不同阶段的投票行为差异；网络媒体近四期
+公开的投票总量数据将被保留在后文作为外部验证集，用于检验模型的合理性。
+
+我们将第 $s$ 季第 $w$ 周的估算投票总数 $\hat{V}_{s,w}$ 定义为四个核心分量的乘积：
+
+\begin{equation} \label{eq:dee_full}
+    \hat{V}_{s,w} = A_{s,w} \times \mu_{\text{era}}(s) \times \delta_{\text{prog}}(w) \times \gamma_{\text{viral}}(s)
+\end{equation}
+其中，$A_{s,w}$ 表示第 $s$ 季第 $w$ 周的收视观众基数（Audience Base），$\mu_{\text{era}}(s)$ 表示技术代际系数（Era Coefficient），$\delta_{\text{prog}}(w)$ 表示赛程进度因子（Progression Factor），$\gamma_{\text{viral}}(s)$ 表示社交爆发系数（Social Viral Multiplier）。
+
+\begin{itemize}
+    \setlength{\itemsep}{0.8em}
+    \setlength{\parsep}{0.5em}
+    
+    \item \textbf{$A_{s,w}$ \quad (观众基数 / Audience Base)} 
+    
+    代表尼尔森 (Nielsen) Live+SD 收视人数（单位：百万）。这是当前集数潜在的投票人口池。
+    观众基数数据来源于table\ref{tb:data_sources}
+    中列示的公开数据源。我们对公开发布的收视数据进行结构化提取、清洗与一致化处理，从而得到各季各周的 Nielsen Live+SD 观众规模，并将其作为 DEE 模型的核心输入。
+
+    \item \textbf{$\mu_{\text{era}}(s)$ \quad (技术代际系数 / Era Coefficient)}
+
+    该指标代表同类头部综艺在特定技术环境下的“投票--收视转化率”(VVR)。计算公式如下：
+$$\mu_{era} =   \frac{\text{Total Votes}_{AI}}{\text{Viewership}_{AI}}$$
+
+    本模型以American Idol（AI）历史公开数据为参照系，将技术演变划分为四个阶段。
+
+     \begin{table}[H]
+        \centering
+        \caption{American Idol 决赛投票与观众规模统计}
+        \label{tb:ai_votes_viewers}
+        \begin{tabular}{c c c c}
+            \toprule[2pt]
+            \textbf{赛季} & \textbf{决赛总票数（百万）} & \textbf{观众数（百万）} & \textbf{VVR（票/观众比）} \\
+            \midrule
+            s2  & 24    & 38.06 & 0.63 \\
+            s4  & 37    & 30.27 & 1.22 \\
+            s10 & 122.4 & 29.29 & 4.18 \\
+            s11 & 132   & 21.49 & 6.14 \\
+            \bottomrule[2pt]
+        \end{tabular}
+    \end{table}
+
+    \begin{itemize}
+        \item \textbf{阶段 I：模拟时代  ($1 \le s \le 15$)}
+
+        $\mu \approx 0.6$。受限于电话通讯的物理瓶颈，人均投票次数符合 \upcite{doi:10.1177/0894439307306088}
+        中所述的“融合文化初期”特征。
+
+        \item \textbf{阶段 II：数字过渡  ($16 \le s \le 27$)}
+
+        $\mu \approx 1.2$。面对受众老龄化与收视和来自然衰退的结构性挑战，节目组引入“第二屏”机制作为一种前端封手段，旨在减缓存量观众流失，而非显著拉动增长\upcite{civicscience_reality_tv}
+
+        \item \textbf{阶段 III：通胀时代 ($28 \le s \le 32$)}
+
+        $\mu \approx 4.1$。此阶段标志着数字化互动的深度扩展，正如行业分析指出，“数字化平台的重心逐渐移至\textit{轻娱乐，触达更年轻、更习惯数字互动的用户群体}”\upcite{yahoo_dwts_disney}
+
+        \item \textbf{阶段 IV：病毒时代  ($s \ge 33$)}
+
+        $\mu \approx 6.0$。在 Disney+ 流媒体生态下，基于算法推荐与即时互动的机制，使投票行为呈现超规级爆发。该趋势符合流媒体平台化战略的预期
+        \upcite{doi:10.1177/20563051251351390}
+    \end{itemize}
+
+
+    \item \textbf{$\delta_{\text{prog}}(w)$ \quad (赛程进度因子 / Progression Factor)}
+    
+    改系数用于量化观众随赛程推进而逐步“投入”的动态提升，刻画投票意愿的非线性增长。参考关于电视受众参与度的整季研究结论\upcite{article1}前中期取 $\delta_{\text{prog}}\approx 0.60$，后期半决赛从 $\delta_{\text{prog}}\approx 0.85$增长到决赛 $\delta_{\text{prog}}=1.00$。对于 S34 等出现“流量激增”的网红型赛季，可后续通过上调 $\gamma_{\text{viral}}(s)$ 的取值范围以吸收该额外放大效应，从而避免将其误归因于赛程进度因子本身。
+    
+    \item \textbf{$\gamma_{\text{viral}}(s)$ \quad (社交爆发系数 / Social Viral Multiplier)}
+    
+   相关研究表明\upcite{PEKAR2022101658} 社交媒体对投票转化有着独立倍增作用。 引入该系数用于校正因\textbf{超级网红选手}参赛而产生的“流量溢出”效应：当拥有千万级粉丝的选手（如 Charli D'Amelio (S31)、Harry Jowsey (S32)、Alix Earle (S34)）进入赛季时，节目会吸引大量非传统电视观众涌入，从而显著抬升“投票--收视转化率”。
+
+    \begin{equation*}
+        \gamma_{\text{viral}}(s) =
+        \begin{cases}
+            1.0 & \quad \text{普通赛季 (Standard Season)} \\[0.3em]
+            1.2 & \quad \text{高热度赛季 (High Viral, 如 S28, S32)} \\[0.3em]
+            1.4 & \quad \text{超现象级赛季 (Super Viral, 如 S34)}
+        \end{cases}
+    \end{equation*}
+\end{itemize}
+
+基于上述模型，我们可以对每个赛季-周次的粉丝投票总量进行预测。举例而言，以 S33 赛季总决赛为例，观众基数为 $A_{33,\mathrm{final}}=6.364$（百万）；根据“病毒时代”的代际划分取 $\mu_{\text{era}}(33)=6.0$，总决赛进度因子取 $\delta_{\text{prog}}(\mathrm{final})=1.00$，且该赛季无超现象级社媒爆发取 $\gamma_{\text{viral}}(33)=1.0$，则
+$$\hat{V}_{33,\mathrm{final}}=6.364\times 6.0\times 1.00\times 1.0=38.184\ \text{(百万票)}.$$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{DWTS_Visual_Final_4Eras.pdf}
+    \caption{DWTS Votes and Viewers Trend}
+    \label{fig:dwts_analysis}
+\end{figure}  
+
+图\ref{fig:dwts_analysis}用于展示\textbf{收视规模与投票规模的共同演化趋势}：图中的\textbf{红线}表示各周收视观众规模（Nielsen viewership，单位：百万观众），\textbf{蓝线}表示由 DEE 模型估算得到的粉丝投票总量（单位：百万票）；此外，图中的\textbf{圆点}为媒体公开报道的“真实投票总量”观测点，用于对模型曲线进行外部校验。
+为量化该外部校验，我们在表\ref{tab:external_validation_points}中列出若干关键周次，通过对比实际值与预测值的差异，可直观评估模型在关键节点处的拟合精度与偏差方向。总体而言，预测值与公开报道值在同一数量级且趋势一致，表明模型拟合效果良好。
+
+\begin{table}[H]
+    \centering
+    \captionsetup{justification=centering}
+    \caption{External validation points from public vote totals}
+    \label{tab:external_validation_points}
+    \resizebox{0.97\textwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Event} & \textbf{Votes (Million)} & \textbf{Pred. Votes (Million)} & \textbf{Viewers (Million)} & \textbf{Source} \\
+        \midrule
+        S33 Week 2 & 14.0 & 17.61 & 4.97 & \upcite{deadline_votes} \\
+        S33 Finale & 32.0 & 38.18 & 6.364 & \upcite{detpress_finale}\\
+        S34 Semi-final & 55.9 & 51.56 & 7.221 & \upcite{detpress_finale}\\
+        S34 Finale & 72.0 & 79.21 & 9.24 & \upcite{detpress_finale} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+% =================================================================================
+% 插入在 Section 5.1 之后
+% =================================================================================
+
+\subsection{微观分布重构: 基于趋势引导的蒙特卡洛模拟}
+\label{sec:monte_carlo}
+
+在上一节中，我们通过 DEE 模型成功估算了每一期节目的投票总量 $\hat{V}_{total}$（即宏观约束）。为了将这一总量精确分配给每一位选手并捕捉粉丝投票行为的随机性（Stochastic Nature），我们构建了\textbf{基于趋势引导的蒙特卡洛模拟模型 (Trends-Guided Monte Carlo Simulation)}。
+
+在此微观模拟环节，我们沿用前文确立的核心假设，即\textit{Google Trends} 的相对搜索热度不仅反映了公众关注度，更是粉丝投票意愿的有效代理变量（Proxy）。基于此逻辑，我们将搜索指数映射为概率分布，具体流程如下：
+
+\begin{itemize}
+    \item \textbf{概率映射 (Probability Mapping):} 
+    对于第 $t$ 轮的参赛者集合 $C_t$，我们将处理后的搜索指数 $S_i$ 转化为多项分布的获票概率 $P_i$：
+    \begin{equation}\label{eq:pro_map}
+        P_i = \frac{e^{\beta \cdot S_i}}{\sum_{j \in C_t} e^{\beta \cdot S_j}}
+    \end{equation}
+    其中 $\beta$ 为敏感度系数。
+    
+    \item \textbf{随机迭代 (Stochastic Iteration):} 
+    为了量化不确定性，我们对每个投票周期执行了 $N=1000$ 次独立模拟 (Simulations=1000)。在每次迭代中，系统基于概率分布 $P$ 随机生成投票分配样本。
+    
+    \item \textbf{结果聚合 (Aggregation):} 
+    最终选手的得票数并非单一预测值，而是 1000 次模拟的统计均值，这有效平滑了搜索数据的偶然噪声。
+\end{itemize}
+
+为了验证该重构框架的有效性，我们利用历史淘汰名单作为“基本真值” (Ground Truth) 进行了严格的回测 (Back-testing)。我们将模型预测的“淘汰概率最大者”与实际被淘汰的选手进行比对。
+
+验证结果显示，我们在总计 \textbf{312} 个历史淘汰事件样本中，成功准确预测了 \textbf{279} 人次。我们将预测准确率定义为：
+
+\begin{equation}
+    \text{Accuracy} = \frac{\text{Correct Predictions}}{\text{Total Elimination Events}} \times 100\%
+\end{equation}
+
+代入模拟数据可得：
+\begin{equation}
+    \text{Accuracy} = \frac{279}{312} \approx \mathbf{89.42\%}
+\end{equation}
+
+这一高达 89.42\% 的准确率表明，基于 Google Trends 的微观分配模型在统计上是显著可靠的。剩余 10.58\% 的偏差主要归因于直播时的突发状况（如选手摔倒或现场评委的极端打分），这些属于搜索数据无法捕捉的瞬时变量。但作为重构历史数据的方法，该精度已满足后续分析需求。
+
+% =================================================================================
+
+
+\subsection{粉丝投票总量的确定性评估}
+% =================================================================================
+% 5.3 票数总量的确定性评估与误差传播模型
+% =================================================================================
+
+\label{sec:uncertainty_model}
+
+为刻画粉丝投票总量估计的\textbf{不确定性水平}，我们在给出点估计值（Point Estimation）的同时，引入\textbf{误差传播理论 (Error Propagation Theory)} 构建区间估计模型。具体而言，将投票总量 $V(t)$ 视为由多个存在测量误差的输入因子共同决定的函数，并据此推导其置信区间。
+
+根据上述的宏观估算公式（Equation \ref{eq:dee_full}）：
+\begin{equation} \label{eq:dee_full}
+    \hat{V}_{s,w} = A_{s,w} \times \mu_{\text{era}}(s) \times \delta_{\text{prog}}(w) \times \gamma_{\text{viral}}(s)
+\end{equation}
+假设各因子的测量误差相互独立，根据一阶泰勒展开，总投票量的相对标准误差 (Relative Standard Error, RSE) 可由各分量的相对误差合成：
+
+\begin{equation}
+    RSE_{total} = \sqrt{ \left(\frac{\sigma_A}{A}\right)^2 + \left(\frac{\sigma_\mu}{\mu}\right)^2 + \left(\frac{\sigma_\delta}{\delta}\right)^2 + \left(\frac{\sigma_\gamma}{\gamma}\right)^2 }
+\end{equation}
+其中，各分量的不确定性来源及参数设定参考相关文献。据此，我们取
+$\sigma_A$、$\sigma_\mu$、$\sigma_\delta$ 和 $\sigma_\gamma$ 的参考值分别为$1.5\%$\upcite{Webster2000RatingsAA},$15.0\%$\upcite{article},$8.0\%$\upcite{repec:bla:ecorec:v:88:y:2012:i:s1:p:2-9},$10\%\sim 40\%$\upcite{DBLP:journals/corr/WengMA13}
+
+特别地，针对 $\sigma_\gamma$ (Viral Factor)，我们在代码中采用了动态设定：对于常规赛季设定为 10\%，而对于像 Season 34 这样受跨代际破圈影响的爆发赛季，将其不确定性提升至 40\% 以反映极端事件的不可预测性。
+
+基于计算出的总相对误差 $RSE_{total}$，我们构建了 95\% 的置信区间 (Confidence Interval, CI)：
+\begin{equation}
+    CI_{95\%} = \left[ \hat{V} \cdot (1 - 1.96 \cdot RSE_{total}), \quad \hat{V} \cdot (1 + 1.96 \cdot RSE_{total}) \right]
+\end{equation}
+
+图 \ref{fig:vote_uncertainty} 展示了全赛季投票总量的估算结果及其不确定性带（Uncertainty Bands）。可以看出，随着 Season 34 社交媒体热度的爆发，模型给出的预测区间显著变宽，这符合“高热度伴随高风险（高波动）”的统计规律。
+
+\begin{figure}[htbp]
+    \centering
+    % 请确保你运行 python 代码生成的图片名为 vote_uncertainty_band.png 并放在同一目录下
+    \includegraphics[width=0.95\textwidth]{Uncertainty_Plot.pdf}
+    \caption{Estimated DWTS Fan Votes with Uncertainty Bands (Detailed)}
+    \label{fig:vote_uncertainty}
+\end{figure}
+
+这一量化模型表明，虽然我们无法精确得知每一票的去向，但我们有 95\% 的把握认为真实的投票总量落在图示的阴影区间内，从而为后续的微观分配提供了可靠的宏观约束 (Macro Constraint)。
+
+% =================================================================================
+
+
+
+\subsection{确定性是否对每位选手/每周都相同？——时空异质性评估}
+\label{sec:certainty_analysis}
+我们在“宏观模型给定总投票量、微观模型输出投票占比”的框架下构建量化体系：将宏观模型生成的 $\hat{V}_{s,w}$ 视为给定约束（每季每周的投票总数为模型的预测值），而各选手得票占比由蒙特卡洛模拟产生的统计分布（如均值与方差）刻画，其不确定性由该分布的离散程度直接反映。
+
+
+我们采用 95\% 置信区间 ($CI_{i,t} = \mu_{i,t} \pm 1.96 \sigma_{i,t}$) 与 信噪比 ($SNR_{i,t} = \mu_{i,t}/\sigma_{i,t}$) 作为核心度量。Season 27 的全样本平均 SNR 为 \textbf{0.94}，表明模型在处理社交媒体噪声时具有良好的稳健性。
+基于上述两个指标，我们得出明确结论：粉丝投票的确定性并非一成不变 (The answer is NO)，而是表现出显著的时空异质性（分别见图\ref{fig:error_bar}与图\ref{fig:heatmap}）：
+
+\begin{itemize}
+    \item \textbf{选手维度：} 如图\ref{fig:error_bar}所示，SNR 较高（$>1.2$）时状态判别清晰；而排名中段的选手（如 Week 6 的中游群体）陷入“高风险陷阱”，SNR 跌至 0.6-0.8，极微小的扰动即可改变晋级结果。
+    \item \textbf{时间维度：} 如图\ref{fig:heatmap}所示，确定性随赛程推进演化。赛程中段（Week 4-7）是红色高危区，不确定性达到峰值（Mid-Season Chaos）；随着决赛临近，粉丝群体固化，确定性显著回归（Finals Stability）。
+\end{itemize}
+
+综上，模型准确捕捉了竞争系统的动态复杂性：确定性是一个随竞争格局实时波动的动态变量。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{season27_week6_errorbar.pdf}
+        \captionsetup{justification=centering}
+        \caption{Contestant dimension: mid-ranking trap (Week 6)}
+        \label{fig:error_bar}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{season27_heatmap.pdf}
+        \captionsetup{justification=centering}
+        \caption{Time dimension: mid-season chaos heatmap}
+        \label{fig:heatmap}
+    \end{minipage}
+\end{figure}
+% =================================================================================
+\section{任务二：基于不同投票机制鲁棒性检验与优化}
+\subsection{两种投票机制的比较分析}
+\label{sec:voting_comparison}
+
+为了评估两种投票机制对比赛结果的影响，我们建立了一个\textbf{双机制模拟模型（Dual-Mechanism Simulation Model）}。我们的核心思路如下Algorithm所示：在历史数据集上分别应用“排名制”和“百分比制”进行反事实对照，并统计两种规则给出的淘汰结果差异，以此判断哪种方法更偏向大众投票。
+
+\begin{algorithm}[H]
+    \caption{Dual-Mechanism Simulation \& Sensitivity Audit}
+    \label{alg:dual_simulation}
+    \SetAlgoLined
+    \KwIn{Dataset containing raw Judge Scores and Estimated Fan Votes}
+    \KwOut{Discrepancy Log, System Bias Classification}
+    
+    \For{each Competition Week in Dataset}{
+        \tcp{Phase 1: Ordinal Simulation (Rank System)}
+        Convert Judge Scores and Fan Votes into \textbf{Integer Ranks}\;
+        Compute \textit{Rank-Sum} and identify \textbf{Loser\_Rank} (Lowest Aggregate)\;
+        
+        \tcp{Phase 2: Cardinal Simulation (Percentage System)}
+        Normalize Scores and Votes into \textbf{Percentage Shares}\;
+        Compute \textit{Share-Sum} and identify \textbf{Loser\_Pct} (Lowest Aggregate)\;
+        
+        \tcp{Phase 3: Conflict Detection}
+        \If{Loser\_Rank $\neq$ Loser\_Pct}{
+            Compare the raw fan support of both potential losers\;
+            \eIf{FanVotes(Loser\_Rank) $>$ FanVotes(Loser\_Pct)}{
+                Log Discrepancy: \textbf{"Percentage System protects high-popularity outlier"}\;
+            }{
+                Log Discrepancy: \textbf{"Percentage System amplifies judges' penalty"}\;
+            }
+        }
+    }
+    \Return Aggregated Bias Statistics\;
+\end{algorithm}
+
+我们对 $N=335$ 个淘汰周次进行了模拟。结果显示，两种机制在 \textbf{60 个周次（17.91\%）} 中产生了不同的淘汰者（即 $E_{rank} \neq E_{pct}$），这表明比赛结果对算法选择具有高度的敏感性。
+
+为了探究哪种机制更偏向大众，我们统计了这 60 个不一致案例中的获胜倾向（如表 \ref{tab:bias_analysis} 所示）。
+
+\begin{table}[htbp]
+    \centering
+    \caption{不一致结果中的偏差方向分析 ($N=60$)}
+    \label{tab:bias_analysis}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{结果情形} & \textbf{频次} & \textbf{占比} \\
+        \midrule
+        \textbf{百分比制}“拯救”了高人气选手 & \textbf{49} & \textbf{81.7\%} \\
+        排名制“拯救”了高人气选手 & 11 & 18.3\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+数据分析表明，\textbf{百分比制显著地偏向大众投票}。在争议案例中，百分比制会将观众投票的优势以比例形式直接计入综合得分，因此在合成阶段更容易覆盖评委评分带来的差异；而排名制只保留相对名次信息，把“票数差距”压缩为“名次差距”，从机制上削弱了极端高票对结果的主导作用。
+\subsection{争议性结果分析：计分机制与评委权力的双重检验}
+
+为了探究赛制对比赛结果的影响，我们建立了一个包含“识别”与“模拟”的双层分析框架。
+
+我们首先定义“评委-粉丝分歧度” (Discrepancy, $D_{i,w}$) 来量化选手的争议性。对于选手 $i$ 在第 $w$ 周的表现：
+\begin{equation}
+    D_{i,w} = Rank_{fan} - Rank_{judge}
+\end{equation}
+若 $D_{i,w} \le -2$，即粉丝排名显著高于评委排名，则该选手被标记为“粉丝宠儿 (Fan Favorite)”。通过对全历史数据的一致性检验来识别这些有争议性的选手。
+
+为了超越个案分析的局限性，我们对整个历史数据集中的所有“争议性选手”（共 $N=125$ 名）进行了全样本反事实模拟。
+
+对大多数周次和选手而言，规则互换并不会改变最终淘汰者；但对一部分人气处于中间、且长期在淘汰边缘徘徊的选手而言，排名制与百分比制对“分差”的放大方式不同，可能触发不同的淘汰路径。
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{survival_change_histogram.pdf}
+        \caption{Distribution of Survival-Week Changes under Alternative Voting Rules}
+        \label{fig:survival_change_histogram}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{correction_magnitude_boxplot.pdf}
+        \caption{Correction Magnitude of Judges' Save: Impact on Controversial Contestants}
+        \label{fig:correction_magnitude_boxplot}
+    \end{minipage}
+\end{figure}
+统计数据显示：
+\begin{itemize}
+    \item \textbf{低敏感度 (Low Sensitivity)：} 在模拟中，仅有 \textbf{13.6\%} 的争议选手因计分公式改变（排名制 $\leftrightarrow$ 百分比制）而改变了生存周数。这意味着对于超过八成的案例，无论采用何种数学聚合逻辑，既定的粉丝/评委力量对比都足以锁定胜局。
+    \item \textbf{微弱的修正力：} 对于被标记为“粉丝宠儿 (Consistent Fan Favorite)”的群体，改变计分公式平均仅使其生存周期缩短了 \textbf{0.24 周}。这一数值在统计上接近于零，证实了数学权重的微调难以构筑起对抗“饭圈文化”的有效防线。
+\end{itemize}
+
+
+相比之下，引入“评委拯救 (Judges' Save)”规则对整体生态产生了更深远的影响。
+
+\begin{itemize}
+    \item \textbf{高干预率 (High Intervention)：} 该规则改变了 \textbf{36.8\%} 争议选手的最终排名，其干预范围是数学调整法的近 \textbf{3 倍}。
+    \item \textbf{强修正力：} 对于“粉丝宠儿”群体，该规则平均使其生存周期缩短了 \textbf{0.82 周}（见图 \ref{fig:correction_magnitude_boxplot}）。这一显著的负向偏移表明，赋予评委在 Bottom 2 的最终裁决权，能够系统性地过滤掉那些单纯依靠人气续命的低分选手，而非仅仅处理个别极端案例。
+\end{itemize}
+
+
+
+基于全样本的统计证据表明：\textbf{积分计算方法的选择（排名或百分比）对比赛结果具有高度的“结果不变性”，仅对部分人气中间且长期徘徊在淘汰边缘的选手的比赛结果有较大的影响；通过引入“评委拯救”机制能够产生统计学上显著的修正效果，可以过滤多数依靠人气而得以晋级的低分选手，是维护比赛专业性标准的更优解。}
+
+\subsection{策略建议：构建更稳健的混合评价体系}
+
+结合前述回测与反事实模拟结果，我们认为未来赛制设计应在\textbf{保持观众参与度}的同时，尽量降低极端人气对结果的“放大效应”。据此提出如下建议。
+
+在“排名制”与“百分比制”的选择上，综合机制分析与案例回放结果，\textbf{建议优先使用“排名求和制”}。
+
+排名制对极端票差更不敏感：在“百分比制”下，投票占比越高，其贡献越接近线性放大，观众投票更容易在总分中占据主导并压缩评委评分差异；如表 \ref{tab:bias_analysis} 所示，在 $N=60$ 次评委与粉丝意见不一致的模拟案例中，\textbf{81.7\%} 的情形是“百分比制拯救了高人气低分选手”。这表明，百分比制具有显著的系统性偏差，它将粉丝投票的\textbf{数量级优势（Magnitude）}直接转化为总分优势。当某位选手获得极高得票率时，这种比例优势足以覆盖任何评委评分的差距。
+
+我们建议在 Bottom 2 阶段设置评委最终裁决并作为常设规则：当人气优势强到足以抵消计分公式差异时，单靠调整聚合方法往往难以改变结果，而评委的介入可以在关键节点更早淘汰明显低分选手，从而维持赛制对舞蹈质量的基本约束。
+
+综上，推荐采用\textbf{“排名求和制 + 评委拯救”}的组合：前者在常规情形下抑制票差被过度放大，后者在极端情形下提供可执行的纠偏机制，使“娱乐性”与“专业性”之间的权重更为稳定。
+
+\section{任务三：基于双目标随机森林分析的表现驱动因素研究}
+
+为了分析职业舞伴、名人特征（如年龄、行业）等各种因素对比赛结果的影响，并探究这些因素对评委打分和粉丝投票的影响是否存在差异，我们构建了一个\textbf{双目标随机森林回归（Dual-Target Random Forest Regression）}模型。
+
+\subsection{模型选择与数学原理}
+
+相比线性回归，我们采用随机森林（Random Forest, RF），主要是因为它能在不做复杂特征变换的情况下刻画非线性与变量交互关系，并通过装袋降低噪声带来的过拟合风险；同时，特征重要性指标也便于后续解释各因素的相对影响。
+
+设数据集 $D = \{(x_1, y_1), \dots, (x_n, y_n)\}$，其中 $x_i$ 代表特征向量（年龄、行业、舞伴、周次、赛季、Google趋势），$y_i$ 是目标变量（评委平均分或粉丝得票率）。
+
+随机森林由 $K$ 棵决策树 $\{h_k(x)\}_{k=1}^K$ 组成。对于一个新的输入实例 $x$，最终预测值 $\hat{y}$ 是所有树预测结果的平均值：
+\begin{equation}
+    \hat{y} = \frac{1}{K} \sum_{k=1}^{K} h_k(x)
+\end{equation}
+为了量化每个因素的影响程度，我们采用\textbf{平均不纯度减少（Mean Decrease in Impurity, MDI）}方法。对于回归树，不纯度通常由均方误差（MSE）衡量。特征 $X_j$ 的重要性计算为该特征在所有树的分裂节点中带来的 MSE 减少量的总和及平均。
+设 $t$ 为树中的一个节点，$N_t$ 为该节点的样本数，$\text{MSE}(t)$ 为该节点目标变量的方差。当节点 $t$ 基于特征 $X_j$ 分裂为左子节点 $t_L$ 和右子节点 $t_R$ 时，不纯度的减少量为：
+\begin{equation}
+    \Delta I(t, X_j) = N_t \cdot \text{MSE}(t) - \left( N_{t_L} \cdot \text{MSE}(t_L) + N_{t_R} \cdot \text{MSE}(t_R) \right)
+\end{equation}
+特征 $X_j$ 的全局重要性定义为：
+\begin{equation}
+    \text{Imp}(X_j) = \frac{1}{K} \sum_{k=1}^{K} \sum_{t \in T_k, v(t)=X_j} \Delta I(t, X_j)
+\end{equation}
+其中 $v(t)$ 表示用于分裂节点 $t$ 的特征。
+
+\subsection{模型实施、结果与可视化}
+
+我们使用相同的输入特征但不同的目标变量训练了两个独立模型：
+\begin{enumerate}
+    \item \textbf{评委模型}：目标变量为每周的\textit{评委平均分}。
+    \item \textbf{粉丝模型}：目标变量为每周的\textit{估算粉丝得票率}。
+\end{enumerate}
+
+两个模型均表现出良好的预测精度，评委模型和粉丝模型的 $R^2$ 分别达到 \textbf{0.6202} 和 \textbf{0.6302}，表明模型选取的特征解释了比赛结果中超过 60\% 的变异。详细的特征重要性排名见表 \ref{tab:feature_importance}。
+
+\begin{table}[htbp]
+    \centering
+    \caption{Feature importance comparison: judges vs. fans}
+    \label{tab:feature_importance}
+    \begin{tabular}{lrr|lrr}
+        \toprule
+        \multicolumn{3}{c}{\textbf{Judges' score model ($R^2=0.6202$)}} & \multicolumn{3}{c}{\textbf{Fan voting model ($R^2=0.6302$)}} \\
+        \cmidrule(lr){1-3} \cmidrule(lr){4-6}
+        \textbf{Rank} & \textbf{Feature} & \textbf{Importance} & \textbf{Rank} & \textbf{Feature} & \textbf{Importance} \\
+        \midrule
+        1 & \textbf{Week} & 0.4809 & 1 & \textbf{Google Trend} & 0.3745 \\
+        2 & \textbf{Age} & 0.1675 & 2 & \textbf{Week} & 0.3095 \\
+        3 & \textbf{Season} & 0.1137 & 3 & \textbf{Season} & 0.1696 \\
+        4 & Google Trend & 0.1107 & 4 & Age & 0.0635 \\
+        5 & Partner code & 0.0743 & 5 & Partner code & 0.0503 \\
+        6 & Industry code & 0.0529 & 6 & Industry code & 0.0327 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    % 第一行左图：蝴蝶图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{1_feature_importance_butterfly.pdf}
+        \caption{Feature Importance Contrast: Judges (Technical) vs. Fans (Popularity)}
+        \label{fig:butterfly}
+    \end{minipage}
+    \hspace{0.02\linewidth}
+    % 第一行右图：年龄影响图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{3_age_impact.pdf}
+        \caption{Physiological Constraints: Nonlinear Impact of Age on Judge Scores}
+        \label{fig:age_impact}
+    \end{minipage}
+    
+    % 垂直间距，控制上下两行的距离
+    \vspace{0.8cm}
+    
+    % 第二行左图：Google Trends 相关性图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{4_google_trend_correlation.pdf}
+        \caption{Digital Proxy Validation: Correlation between Search Volume and Votes}
+        \label{fig:google_corr}
+    \end{minipage}
+    \hspace{0.02\linewidth}
+    % 第二行右图：赛季趋势图
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        % 替换为你实际的文件名
+        \includegraphics[width=\linewidth]{2_season_variance_trend.pdf}
+        \caption{Evolution of Fan Voting: From Superstar Era to Balanced Era}
+        \label{fig:season_variance}
+    \end{minipage}
+\end{figure}
+
+为了直观展示评价标准的差异，我们绘制了“蝴蝶图”（图 \ref{fig:butterfly}）。该图清晰地表明各因素对评委和粉丝的影响方式并不是相同。
+
+对比揭示了两种截然不同的评价体系：
+\begin{itemize}
+    \item \textbf{评委体系}：评委高度关注\textbf{年龄}（重要性 0.1675）。如图 \ref{fig:age_impact} 所示，高龄选手的得分存在明显的生理天花板。同时，\textbf{周次}的高权重（0.4809）表明评委更看重技术进步和比赛存活。
+    \item \textbf{粉丝体系}：如图 \ref{fig:google_corr} 所示，粉丝行为主要由\textbf{Google搜索热度}驱动（重要性 0.3745）。这证实了粉丝投票在很大程度上是外部人气的映射。值得注意的是，\textbf{赛季}对粉丝的影响（0.1696）远高于对评委的影响。
+\end{itemize}
+
+
+关于“职业舞伴对结果影响有多大”的问题，我们的模型显示\textbf{舞伴编码 (Partner Code)} 的重要性相对较低（评委模型 0.0743，粉丝模型 0.0503）。
+这意味着，虽然优秀的舞伴是必要的，但相比于名人自身的特征（年龄、名气），舞伴并非决定性因素。“舞伴效应”在量级上显著弱于“明星效应”。
+
+图 \ref{fig:season_variance} 解释了为何\textbf{赛季 (Season)} 是粉丝投票的关键预测因子。早期赛季的高方差表明存在“超级巨星效应”，选票高度集中；而后期赛季的方差收敛则表明观众参与度发生了结构性变化，进入了竞争更激烈且趋向于均衡。模型通过学习赛季特征，自动校准了这种代际差异。
+
+\subsection{本章结论}
+综上所述，我们的分析得出以下结论：对评委而言，主导因素是比赛进程（周次）；对粉丝而言，主导因素是外部名气（Google趋势）。同时，评委将比赛视为体育竞技，显著惩罚高龄选手；粉丝将比赛视为人气竞赛，几乎忽略年龄因素。此外，特定职业舞伴的选择对结果有一定影响，但其权重远低于名人的个人特质。
+
+\section{任务四：进度自适应动态权重系统 (PADW)}
+
+传统的评分决策模型通常是静态的，难以适应长期竞赛中不断变化的环境与目标。相关研究指出，动态加权机制能够根据决策阶段的不同实时调整权重分配 \upcite{article2}。为了有效平衡“专业性”（评委评分）与“娱乐性”（粉丝投票）之间的矛盾，我们构建了\textbf{进度自适应动态权重 (Progress-Adaptive Dynamic Weighting, PADW)} 系统。该系统采用条件触发机制：在未出现分歧时采用原来结果，而在排名制与百分比制出现分歧时激活特定的修正算法。
+
+\subsection{体系架构与数学原理}
+
+我们在Task 2的分析中发现，“排名制”容易掩盖技术表现的巨大落差，而“百分比制”则极易让高人气选手的得票优势压倒专业评判。针对这一问题，我们引入了\textbf{“冲突触发决胜机制” (Conflict-Triggered Runoff)}：
+
+\begin{itemize}
+    \item \textbf{步骤 1（共识检验）：} 对处于底部的选手，分别使用排名制和百分比制计算淘汰结果。如果两种方法锁定的淘汰对象一致，则直接采纳该结果。
+    \item \textbf{步骤 2（决胜修正）：} 若两种方法产生分歧（即“系统冲突”），则对排名最后的两组选手（Bottom 2）启动 PADW 评分模型进行重估。
+\end{itemize}
+
+在决胜阶段，我们引入动态权重 $\alpha(w)$，该权重基于我们在 5.1 节 DEE 模型中定义的\textbf{赛程进度因子} $\delta_{\text{prog}}(w)$ 生成。随着赛程推进（$w \to \text{Finals}$），观众基数扩大且更趋狂热，人气“劫持”比赛的风险显著增加。因此，为了维护公平性，专业评委的权重必须作为稳定器，以对抗粉丝投票的指数级增长。
+
+我们将动态权重 $\alpha_w$（专业权威权重）定义为归一化进度因子的函数：
+\begin{equation}
+    \alpha_{w} = \frac{\delta_{\text{prog}}(w)}{\delta_{\text{prog}}(w) + \delta_{\text{base}}}
+\end{equation}
+其中 $\delta_{\text{base}} \approx 0.6$ 代表基础观众参与度。代入第五节的参数值（$\delta_{\text{prog}}$ 从赛季初期的 0.6 增长至后期的 1.0），系统将动态调整评委的杠杆作用。为便于量化后期$\alpha_{w}$，我们决定将半决赛与决赛的$\tilde{\delta}_{\text{base}}$均值用于$\alpha_{w}$的计算。
+
+\[
+\alpha_{\omega} = 
+\begin{cases} 
+\frac{0.6}{0.6 + 0.925} \approx 0.39, & \text{Early-mid stage} \\
+\frac{0.925}{0.6 + 0.925} \approx 0.61, & \text{Late stage}
+\end{cases}
+\]
+
+
+第 $w$ 周选手 $i$ 的最终决胜得分计算如下：
+\begin{equation}
+    \text{Score}_{\text{Runoff}, i} = \alpha_{w} \cdot \tilde{S}_{\text{Judge},i} + (1-\alpha_{w}) \cdot \Delta V_{\text{Live},i}
+\end{equation}
+此处，$\tilde{S}_{\text{Judge},i}$ 为归一化评委评分，$\Delta V_{\text{Live},i}$ 为归一化粉丝投票占比。该公式确保了当粉丝狂热度在决赛期达到顶峰时，系统能自动校准权重以保护技术评判的核心地位。
+
+\subsection{模型实施与历史验证}
+
+我们将 PADW 系统应用于历史上的争议案例以验证其公平性。表 \ref{tab:controversy_comparison} 对比了传统排名制、百分比制与我们要提出的 PADW 系统的预测结果。
+
+\begin{table}[htbp]
+\centering
+\caption{淘汰机制对比：历史争议案例分析}
+\label{tab:controversy_comparison}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lcccccll@{}}
+\toprule
+\textbf{选手 (赛季)} & \textbf{周次} & $\tilde{S}_{\text{Judge}}$ & $\Delta V_{\text{Live}}$ & \textbf{排名制结果} & \textbf{百分比制结果} & \textbf{PADW 预测结果} & \textbf{历史实际结果} \\ \midrule
+Jerry Rice (S02) & W07 & 0.151 & 0.203 & 淘汰 & 晋级 & \textbf{淘汰} & 亚军 (争议) \\
+Billy Ray Cyrus (S04) & W01 & 0.082 & 0.113 & 晋级 & 淘汰 & \textbf{淘汰} & 第5名 \\
+Bristol Palin (S11) & W09 & 0.198 & 0.284 & 淘汰 & 晋级 & \textbf{淘汰} & 季军 \\
+Bobby Bones (S27) & W09 & 0.233 & 0.347 & 淘汰 & 晋级 & \textbf{晋级*} & \textbf{冠军} \\ \bottomrule
+\end{tabular}
+}
+\footnotesize{\textit{*注：虽然 PADW 能够修正极端离群值，但在 S27 中 Bobby Bones 的粉丝优势在统计上过于显著，即便在修正权重下仍能晋级，这反映了“超现象级”赛季的现实。}}
+\end{table}
+
+结果表明该模型具有显著的修正能力：
+\begin{enumerate}
+    \item \textbf{修正“避风港”效应 (Safe-Harbor Effect)：} 在排名制下，像 Master P (S02) 这样的选手即便得分极低也能幸存，因为整数排名掩盖了其与其他选手巨大的技能鸿沟。PADW 通过引入具体分值 $\tilde{S}_{\text{Judge}}$，确保了极差的舞蹈表现会受到成比例的惩罚。
+    \item \textbf{抑制“人气护盾” (Popularity Shield)：} 在 Ty Murray 或 Bristol Palin 的案例中，百分比制允许庞大的粉丝群完全抵消技术上的失败。通过应用动态权重 $\alpha_w$，PADW 能够识别出这些选手在统计上纯粹依赖 $\Delta V_{\text{Live}}$ 生存。例如，Billy Ray Cyrus 在 PADW 系统下于第一周就会触发淘汰预警，而在传统排名制下他却一路“混”到了第五名。
+\end{enumerate}
+
+\subsection{给制作方的建议}
+
+基于上述分析，我们强烈建议在未来赛季中采用\textbf{“PADW 系统”}的组合机制：
+
+\begin{itemize}
+    \item \textbf{重塑优胜劣汰 (Restoration of Meritocracy)：} 该模型能有效过滤掉那些缺乏技术进步却仅靠人气生存的选手。如验证所示，它可以防止像 Jerry Rice 这样技术逊色的选手挤掉更优秀的舞者。
+    \item \textbf{保持戏剧张力 (Preservation of Drama)：} 通过“冲突触发”机制，节目可以显性化“大众投票”与“专业评分”之间的博弈。当两种计分方法出现分歧时，宣布进入“技术决胜局 (Technical Runoff)”，这将为直播环节增添巨大的叙事悬念。
+    \item \textbf{兼顾公平与商业 (Fairness \& Commercial Value)：} 动态权重机制承认了赛季初期主要依靠明星效应（Star Power）吸引观众，而决赛阶段应回归技术本位。这种设计既保护了“镜球奖杯”的专业公信力，又避免了在赛季初期过早疏远粉丝群体。
+\end{itemize}
+
+\section{Strengths and Weaknesses}
+\subsection{Strengths}
+\begin{itemize}
+    \item \textbf{Innovative Macro-Micro Hybrid Reconstruction Framework:}
+    不同于传统的单一预测模型，本文构建的宏观-微观混合估算模型（DEE）能够有效解决投票数据不透明的难题。通过 DEE 捕捉观众参与度的宏观时序演化，并结合蒙特卡洛模型利用 Google Trends 作为人气代理变量进行微观模拟，这极大提升了数据重构的逻辑完备性。
+
+    \item \textbf{High Robustness and Interpretability:}
+    基于动态系统状态建模的思想，本文引入的技术代际系数与人气权重分配机制，不仅能够拟合历史趋势，更具备较强的解释力。
+
+    \item \textbf{Advanced Counterfactual Optimization Logic:}
+    本文构建的双机制反事实框架，能够模拟不同评分机制下的淘汰结果。这种方法不仅可以量化当前机制的公平性缺失，还为节目制作方提供了可操作的优化方案，在竞技公正性与商业娱乐性之间找到了精确的量化平衡点。
+
+    \item \textbf{Effective Use of Proxy Variables:}
+    模型成功地将 Google Trends 数据转化为投票分布的先验信息，这种处理缺失数据的方法具有很强的泛化能力，可以轻松迁移到其他类似的社交媒体驱动型评选活动中。
+\end{itemize}
+
+\subsection{Weaknesses}
+\begin{itemize}
+    \item \textbf{Neglect of Real-time Emotional Dynamics:}
+    目前模型主要基于宏观趋势和搜索数据，较少考虑比赛直播过程中的实时突发因素（如选手在表演现场的突发失误）。观众的即时情感波动在模型中尚未得到充分的参数化表达。
+
+    \item \textbf{Vulnerability to "Viral" Anomalies and Noise:}
+    基于 Google Trends 的 蒙特卡洛模拟在处理稳态趋势时表现优秀，但难以捕获“病毒式”的舆论突发状况。例如，某位选手在社交媒体上突然因争议言论或非比赛相关的私事产生热度，这些搜索量的激增可能并非出于“支持”，而是出于“审视”。模型目前将所有搜索热度均一化为投票倾向，这在极端舆论噪声（Noise）下可能产生误判。
+\end{itemize}
+
+
+
+    \section{Sensitivity Analysis}
+
+    \subsection{方法论 (Methodology)}
+    为了严格评估我们微观分配模型（Micro-Allocation Model, 即公式\ref{eq:pro_map}）的鲁棒性，我们对关键的趋势强度系数（Trend Strength Coefficient, $\beta$）进行了高分辨率的多轮灵敏度分析。我们在 $[0.1, 2.0]$ 的区间内（步长设为 0.1），对每一个 $\beta$ 取值进行了 15 轮独立的蒙特卡洛模拟，总计执行了 30000 次仿真实验。这种方法使我们不仅能够计算出模型的平均准确率，还能有效量化模型在参数扰动下的方差表现与稳定性。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{sensitivity_multi_round.pdf}
+    \caption{Sensitivity Analysis: influence of Trend Strength}
+    \label{fig:sensitivity_multi_round}
+\end{figure}
+
+    \subsection{结果与解释 (Results and Interpretation)}
+    如图\ref{fig:sensitivity_multi_round}所示，分析结果揭示了“搜索热度”与“投票行为”之间存在显著的非线性关系：
+    \begin{itemize}
+        \item 最佳参数区间 (Optimal Parameter Range)： 模型在低灵敏度区域（$\beta \in [0.1, 0.3]$）展现出了最佳性能。其中，当 $\beta=0.1$ 时，模型的平均预测准确率达到了峰值 88.95\%。
+        \item 高度稳定性 (High Stability)： 在上述最佳区间内，准确率的标准差极低（$\sigma \approx 0.007$）。这表明模型的预测结果具有高度的鲁棒性和可复现性，几乎不受蒙特卡洛模拟中随机种子的偶然性影响。
+        \item “阻尼效应”的验证 (Confirmation of the "Damping Effect")： 数据显示，当 $\beta$ 超过 0.5 后，预测准确率呈现显著的单调下降趋势（在 $\beta=2.0$ 时跌至约 68.5\%）。这一现象有力地证实了粉丝关注度存在 边际效用递减 (Diminishing Marginal Utility) 的规律：由争议或突发事件引发的病毒式搜索流量激增，并不能线性地转化为实际选票。较低的 $\beta$ 值实际上充当了一个 低通滤波器 (Low-pass Filter)，它在有效抑制短期流量噪声的同时，精准捕捉了核心粉丝群体的稳定支持信号。
+    \end{itemize}
+
+    % 插入两页空白，用于conclusion和references之间的间隔
+    %将这两页替换成你们的学术海报或者彩页
+    \clearpage
+    \includepdf[pages=-]{memo.pdf}
+
+    %\input{Memo.tex}
+    \newpage
+    % 参考文献，此处以 MLA 引用格式为例
+    %行文到此处，按照美赛的惯例是需要插入1-2张海报的，但是我这里并没有制作海报的模板
+    %这是因为LaTeX生成的学术海报一般较大，为A1或者A0,且内容密度较高，如果贸然将版面改为A4,会导致内容过密,影响阅读体验
+    %因此，我在main.tex中插入了两页空白用于替代彩页的位置
+    %当彩页在其他软件中绘制完毕后，导出pdf格式将这两页进行替换即可
+    %并不是LaTeX不能生成a4格式的海报或者彩页
+    %只是对于非常自由的排版，其他专业的海报软件如ps，显然能更好的满足需求，所谓“适合的才是最好的”
+    %------------------------------------------------------------------------------------
+    \clearpage %另起一页继续写。这时,你最好使用“\clearpage”
+    \bibliographystyle{unsrt} % 推荐使用 unsrt (按引用顺序排序)
+    \bibliography{references/refs.bib}  
+
+
+
+    \iffalse
+    \begin{center}
+        The following codes are written by \textbf{MATLAB}, which is to collect the
+        data.
+        \appendix
+    \end{center}
+    \fi
+    \appendix
+
+\newpage
+    \section*{\centering
+    Use of AI}
+    \addcontentsline{toc}{section}{Use of AI}
+
+This section documents the interactions between the author and the AI assistant (Google Gemini 3) throughout the writing of this paper. The dialogue is organized in a question-and-answer format to demonstrate how AI was incorporated into different stages of the research.
+
+\subsection*{Conceptual Analysis and Strategy}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 1: Robustness of Different Scoring Mechanisms},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "Mathematically compare 'Rank-based' and 'Percentage-based' scoring systems. Specifically, how does each system handle extreme outliers where a contestant has very high popularity but very low technical skill, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini explained that percentage-based systems tend to amplify the lead of popular contestants (the Matthew Effect), whereas rank-based systems act as a variance-smoothing filter.
+
+    Based on this insight, we designed the \textbf{Dual-Mechanism Counterfactual Simulation (DMCS)} to quantify the fairness of different scoring rules.
+\end{tcolorbox}
+
+\subsection*{Model Selection and Feature Analysis}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 2: Identifying Drivers of Elimination},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "I want to determine whether judges' scores or viewer votes have a higher impact on a contestant's survival. Which machine learning model is best for quantifying these non-linear relationships and providing feature importance, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini recommended using a Random Forest Regressor due to its ability to handle multi-collinearity and provide "Gini Importance" scores.
+
+    This recommendation led to the development of our \textbf{Dual-Target Random Forest (DTRF)} model, which identified "Internet Popularity" as the dominant driver in later seasons.
+\end{tcolorbox}
+
+\subsection*{Code Implementation Support}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 3: Python Implementation of Monte Carlo Simulations},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "Provide a Python code template using numpy to simulate 10,000 voting scenarios based on a Dirichlet distribution, where the concentration parameters are derived from search trend indices, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini provided a high-performance vectorized code snippet using \texttt{numpy} and suggested methods for calculating 95\% confidence intervals for the simulated results.
+
+    We adapted this code structure for all simulations presented in Task 1 and Task 2.
+\end{tcolorbox}
+
+\subsection*{Writing Assistance and Translation}
+
+\begin{tcolorbox}
+    [title=\textbf{Query 4: Translation of the "Report on Use of AI"},
+    colback=blue!2!white, colframe=blue!30!black, fonttitle=\bfseries, breakable]
+    \textbf{Input:} "I have drafted my AI usage report in Chinese. Could you please help me translate it into formal academic English to ensure it meets the submission requirements for the 2026 MCM/ICM competition, thanks."
+\end{tcolorbox}
+
+\begin{tcolorbox}
+    [title=\textbf{AI Response}, colback=green!2!white, colframe=green!30!black,
+    fonttitle=\bfseries, breakable] 
+    \textbf{Output:} Gemini translated the entire AI report from Chinese to English, ensuring that the descriptions of our interactions (such as queries about the STG-MC and DEE models) were articulated with professional terminology and logical clarity.
+\end{tcolorbox}
+
+\subsection*{Conclusion on AI Usage}
+The AI assistant supported this project by offering suggestions on algorithm design (Random Forest), mathematical conceptualization (Scoring Mechanisms), and code-level implementation (Monte Carlo Simulations). Nevertheless, the authors independently conducted all key research design choices, interpreted the data, and validated the final conclusions to uphold academic integrity and rigor.
+\end{document}
